@@ -84,3 +84,6 @@ CREATE TABLE password_reset_tokens (
     used_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE INDEX idx_prt_user_id
+    ON password_reset_tokens (user_id);
