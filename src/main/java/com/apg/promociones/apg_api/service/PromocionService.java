@@ -63,7 +63,9 @@ public class PromocionService {
             throw new UnauthorizedException("Could not identify the authenticated user.");
         }
 
-        Restaurant restaurant = restaurantRepository.findById(request.getRestaurantId())
+        // APG-83: lock the restaurant row so duplicate checks and inserts for the same restaurant
+        // are serialized without blocking publications for other restaurants.
+        Restaurant restaurant = restaurantRepository.findByIdForUpdate(request.getRestaurantId())
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurante no encontrado."));
 
         // REST-05: allow the restaurant owner or an authorized employee in restaurant_staff
@@ -79,8 +81,9 @@ public class PromocionService {
         }
 
         // Validación de duplicados (mismo restaurante + mismo nombre activo)
+        String normalizedName = request.getName().trim();
         if (discountRepository.existsActiveByRestaurantAndName(
-                restaurant.getId(), request.getName().trim(), DiscountStatus.Active.name())) {
+                restaurant.getId(), normalizedName, DiscountStatus.Active.name())) {
             throw new PromocionDuplicadaException(
                     "Ya existe una promoción activa con ese nombre para este restaurante.");
         }
@@ -153,7 +156,7 @@ public class PromocionService {
         Discount discount = Discount.builder()
                 .restaurant(restaurant)
                 .viewAmount(0)
-                .name(request.getName())
+                .name(normalizedName)
                 .status(DiscountStatus.Active)
                 .applicableProducts(request.getApplicableProducts())
                 .type(type)
@@ -171,7 +174,7 @@ public class PromocionService {
         } else {
             discount.setAmount(request.getAmount());
         }
-        discountRepository.save(discount);
+        discountRepository.saveAndFlush(discount);
 
         return PromocionResponse.builder()
                 .discountId(discount.getId())
