@@ -9,7 +9,7 @@
 
 ### Description
 
-Retrieves the catalog of currently active promotions (`discount_status = 'Active'`) that are within their validity dates (`start_timestamp <= NOW() < end_timestamp`) and have remaining usage capacity (`USED count < max_uses`).
+Public read-only endpoint (no JWT required, per APG-46) that retrieves the catalog of currently active promotions (`discount_status = 'Active'`) that are within their validity dates (`start_timestamp <= NOW() < end_timestamp`) and have remaining usage capacity (`USED count < max_uses`).
 
 ### Success Response
 

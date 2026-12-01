@@ -13,6 +13,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -37,10 +38,10 @@ public class PromocionController {
 
         @GetMapping("/activas")
         @ResponseStatus(HttpStatus.OK)
-        @Operation(summary = "Get active promotions", description = "Retrieves the catalog of currently active promotions within their validity dates and available usage limits.")
+        @SecurityRequirements()
+        @Operation(summary = "Get active promotions", description = "Public endpoint that retrieves the catalog of currently active promotions within their validity dates and available usage limits.")
         @ApiResponses({
-                        @ApiResponse(responseCode = "200", description = "Active promotions retrieved successfully", content = @Content(array = @ArraySchema(schema = @Schema(implementation = ActivePromotionResponse.class)))),
-                        @ApiResponse(responseCode = "401", description = "Missing, invalid, or expired Bearer token", content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+                        @ApiResponse(responseCode = "200", description = "Active promotions retrieved successfully", content = @Content(array = @ArraySchema(schema = @Schema(implementation = ActivePromotionResponse.class))))
         })
         public List<ActivePromotionResponse> getActivePromotions() {
                 return promocionService.getActivePromotions();

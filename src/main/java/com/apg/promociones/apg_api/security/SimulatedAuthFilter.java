@@ -51,14 +51,31 @@ public class SimulatedAuthFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        if (!properties.isEnabled()) {
-            return true;
-        }
         String path = request.getRequestURI();
         if (!path.startsWith("/api/")) {
             return true;
         }
-        return path.startsWith("/api/auth/");
+        if (path.startsWith("/api/auth/")) {
+            return true;
+        }
+        if ("GET".equalsIgnoreCase(request.getMethod())) {
+            if ("/api/promociones/activas".equals(path)) {
+                return true;
+            }
+            if (isPublicRestaurantDetailPath(path)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isPublicRestaurantDetailPath(String path) {
+        String prefix = "/api/restaurantes/";
+        if (!path.startsWith(prefix) || "/api/restaurantes/mios".equals(path)) {
+            return false;
+        }
+        String remainder = path.substring(prefix.length());
+        return !remainder.isEmpty() && !remainder.contains("/");
     }
 
     @Override
@@ -68,9 +85,9 @@ public class SimulatedAuthFilter extends OncePerRequestFilter {
             FilterChain filterChain) throws ServletException, IOException {
 
         String expectedToken = properties.getToken();
-        boolean hasConfiguredFallbackToken = expectedToken != null && !expectedToken.isBlank();
-        if (jwtService == null && !hasConfiguredFallbackToken) {
-            writeUnauthorized(response, "Bearer authentication is not configured. Set TEST_AUTH_TOKEN in .env.");
+        boolean fallbackEnabled = properties.isEnabled() && expectedToken != null && !expectedToken.isBlank();
+        if (jwtService == null && !fallbackEnabled) {
+            writeUnauthorized(response, "Bearer authentication is not configured.");
             return;
         }
 
@@ -82,7 +99,7 @@ public class SimulatedAuthFilter extends OncePerRequestFilter {
         }
 
         boolean validJwt = jwtService != null && jwtService.isTokenValid(presentedToken);
-        boolean validFallbackToken = hasConfiguredFallbackToken && expectedToken.equals(presentedToken);
+        boolean validFallbackToken = fallbackEnabled && expectedToken.equals(presentedToken);
 
         if (!validJwt && !validFallbackToken) {
             writeUnauthorized(response, "The Bearer token is invalid or expired.");

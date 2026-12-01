@@ -22,8 +22,8 @@ public class OpenApiConfig {
                         .description("REST API for restaurant promotion publishing, active catalog queries, "
                                 + "customer coupon claiming, and QR/UUID coupon redemption.\n\n"
                                 + "**Authentication & Route Protection (JWT Bearer):**\n"
-                                + "- **Public routes:** `POST /api/auth/register` and `POST /api/auth/login` do not require a token.\n"
-                                + "- **Protected routes:** `/api/users/**`, `/api/restaurantes/**`, `/api/restaurants/**`, `/api/promociones/**`, `/api/coupons/**`, `/api/cupones/**`, and `/api/canjes/**` "
+                                + "- **Public routes:** `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/promociones/activas`, and `GET /api/restaurantes/{restaurantId}` do not require a token.\n"
+                                + "- **Protected routes:** `/api/users/**`, `GET /api/restaurantes/mios`, `POST /api/restaurantes`, `PATCH /api/restaurantes/**`, `/api/restaurants/**`, `POST /api/promociones`, `/api/coupons/**`, `/api/cupones/**`, and `/api/canjes/**` "
                                 + "require `Authorization: Bearer <token>`.\n"
                                 + "- Authenticate via `POST /api/auth/login` to obtain a signed HS256 JWT token, then click **Authorize** and paste the token."))
                 .addSecurityItem(new SecurityRequirement()
@@ -33,6 +33,6 @@ public class OpenApiConfig {
                                 .type(SecurityScheme.Type.HTTP)
                                 .scheme("bearer")
                                 .bearerFormat("JWT")
-                                .description("Signed HS256 JWT token issued by POST /api/auth/login (or TEST_AUTH_TOKEN in test environments).")));
+                                .description("Signed HS256 JWT token issued by POST /api/auth/login.")));
     }
 }

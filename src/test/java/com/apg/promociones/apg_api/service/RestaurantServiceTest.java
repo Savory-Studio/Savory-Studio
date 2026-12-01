@@ -7,7 +7,6 @@ import com.apg.promociones.apg_api.dto.UpdateRestaurantRequest;
 import com.apg.promociones.apg_api.dto.UpdateRestaurantResponse;
 import com.apg.promociones.apg_api.exception.BadRequestException;
 import com.apg.promociones.apg_api.exception.ResourceNotFoundException;
-import com.apg.promociones.apg_api.exception.RestaurantStaffExceptions.PermisoDenegadoException;
 import com.apg.promociones.apg_api.model.Restaurant;
 import com.apg.promociones.apg_api.model.User;
 import com.apg.promociones.apg_api.repository.RestaurantRepository;
@@ -303,7 +302,7 @@ class RestaurantServiceTest {
     }
 
     @Test
-    void returnsRestaurantDetailWhenRequestedByOwner() {
+    void returnsRestaurantDetailWhenGetByIdSucceeds() {
         LocalDateTime created = LocalDateTime.of(2026, 11, 13, 10, 0);
         Restaurant existing = Restaurant.builder()
                 .id(10)
@@ -315,7 +314,7 @@ class RestaurantServiceTest {
                 .build();
         when(restaurantRepository.findById(10)).thenReturn(Optional.of(existing));
 
-        RestaurantDetailResponse detail = restaurantService.getById(10, 5);
+        RestaurantDetailResponse detail = restaurantService.getById(10);
 
         assertEquals(10, detail.getRestaurantId());
         assertEquals("La Cazuela", detail.getName());
@@ -327,28 +326,16 @@ class RestaurantServiceTest {
 
     @Test
     void throwsBadRequestWhenGetByIdReceivesNonPositiveId() {
-        assertThrows(BadRequestException.class, () -> restaurantService.getById(0, 5));
-        assertThrows(BadRequestException.class, () -> restaurantService.getById(-3, 5));
+        assertThrows(BadRequestException.class, () -> restaurantService.getById(null));
+        assertThrows(BadRequestException.class, () -> restaurantService.getById(0));
+        assertThrows(BadRequestException.class, () -> restaurantService.getById(-3));
         verifyNoInteractions(restaurantRepository);
-    }
-
-    @Test
-    void throwsPermisoDenegadoWhenGetByIdRequestedByNonOwner() {
-        Restaurant existing = Restaurant.builder()
-                .id(10)
-                .name("La Cazuela")
-                .owner(owner)
-                .fullAddress("Calle 45 #12-30")
-                .build();
-        when(restaurantRepository.findById(10)).thenReturn(Optional.of(existing));
-
-        assertThrows(PermisoDenegadoException.class, () -> restaurantService.getById(10, 99));
     }
 
     @Test
     void throwsResourceNotFoundWhenGetByIdMissingRestaurant() {
         when(restaurantRepository.findById(999)).thenReturn(Optional.empty());
 
-        assertThrows(ResourceNotFoundException.class, () -> restaurantService.getById(999, 5));
+        assertThrows(ResourceNotFoundException.class, () -> restaurantService.getById(999));
     }
 }

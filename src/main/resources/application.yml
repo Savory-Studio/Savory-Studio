@@ -37,8 +37,8 @@ springdoc:
 
 app:
   simulated-auth:
-    enabled: true
-    token: ${TEST_AUTH_TOKEN:test-token}
+    enabled: ${SIMULATED_AUTH_ENABLED:false}
+    token: ${TEST_AUTH_TOKEN:}
   promotion-lifecycle:
     scheduling-enabled: ${PROMOTION_LIFECYCLE_SCHEDULING_ENABLED:true}
     close-interval-ms: ${PROMOTION_LIFECYCLE_CLOSE_INTERVAL_MS:60000}
@@ -48,5 +48,5 @@ app:
     from-email: ${MAIL_FROM:no-reply@savorystudio.com}
 
 jwt:
-  secret: ${JWT_SECRET:MiClaveSuperSecretaYLoSuficientementeLargaParaHS25612345}
+  secret: ${JWT_SECRET}
   expiration: ${JWT_EXPIRATION:86400000}
