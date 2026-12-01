@@ -10,9 +10,10 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class SimulatedAuthProperties {
 
     /**
-     * When true, /api requests must send the simulated identity headers.
+     * When true, fallback test token and simulated identity headers are accepted in test/local profiles.
+     * Disabled by default for production safety.
      */
-    private boolean enabled = true;
+    private boolean enabled = false;
 
     /**
      * Shared test token accepted as Bearer or as the password of Basic auth.

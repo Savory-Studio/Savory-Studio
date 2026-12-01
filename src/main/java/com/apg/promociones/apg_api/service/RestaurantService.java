@@ -7,7 +7,6 @@ import com.apg.promociones.apg_api.dto.UpdateRestaurantRequest;
 import com.apg.promociones.apg_api.dto.UpdateRestaurantResponse;
 import com.apg.promociones.apg_api.exception.BadRequestException;
 import com.apg.promociones.apg_api.exception.ResourceNotFoundException;
-import com.apg.promociones.apg_api.exception.RestaurantStaffExceptions.PermisoDenegadoException;
 import com.apg.promociones.apg_api.model.Restaurant;
 import com.apg.promociones.apg_api.model.User;
 import com.apg.promociones.apg_api.repository.RestaurantRepository;
@@ -69,7 +68,7 @@ public class RestaurantService {
     }
 
     @Transactional(readOnly = true)
-    public RestaurantDetailResponse getById(Integer restaurantId, Integer currentUserId) {
+    public RestaurantDetailResponse getById(Integer restaurantId) {
         if (restaurantId == null || restaurantId <= 0) {
             throw new BadRequestException("The restaurantId must be a positive integer.");
         }
@@ -77,10 +76,6 @@ public class RestaurantService {
         Restaurant restaurant = restaurantRepository.findById(restaurantId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "No se encontró el restaurante con ID: " + restaurantId));
-
-        if (!restaurant.getOwner().getId().equals(currentUserId)) {
-            throw new PermisoDenegadoException("No tienes permiso para ver el detalle de este restaurante.");
-        }
 
         return toDetailResponse(restaurant);
     }

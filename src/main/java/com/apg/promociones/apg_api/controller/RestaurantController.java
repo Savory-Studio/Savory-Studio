@@ -18,6 +18,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -81,23 +82,21 @@ public class RestaurantController {
 
     @GetMapping("/{restaurantId}")
     @ResponseStatus(HttpStatus.OK)
+    @SecurityRequirements()
     @Operation(
             summary = "Get restaurant detail by ID",
-            description = "Returns the detail of a specific restaurant without sensitive data."
+            description = "Public endpoint that returns the detail of a specific restaurant without sensitive data."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Restaurant detail retrieved successfully",
                     content = @Content(schema = @Schema(implementation = RestaurantDetailResponse.class))),
-            @ApiResponse(responseCode = "401", description = "Missing, invalid, or expired Bearer token",
-                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
-            @ApiResponse(responseCode = "403", description = "Authenticated user does not have permission to view this restaurant",
+            @ApiResponse(responseCode = "400", description = "Invalid restaurantId parameter",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Restaurant not found",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     public RestaurantDetailResponse getById(@PathVariable Integer restaurantId) {
-        Integer currentUserId = getAuthenticatedUserId();
-        return restaurantService.getById(restaurantId, currentUserId);
+        return restaurantService.getById(restaurantId);
     }
 
     private Integer getAuthenticatedUserId() {

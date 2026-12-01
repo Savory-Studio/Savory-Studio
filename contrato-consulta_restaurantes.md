@@ -37,12 +37,12 @@ Obtiene la lista de todos los restaurantes que pertenecen al usuario autenticado
 ---
 
 ## 2. Consultar Detalle de Restaurante
-Obtiene la información detallada de un restaurante en particular mediante su ID.
+Obtiene la información detallada pública de un restaurante en particular mediante su ID, sin exponer datos sensibles.
 
 - **URL:** `/api/restaurantes/{restaurantId}`
 - **Método:** `GET`
-- **Autenticación:** Requerida (Token JWT).
-- **Autorización:** Solo el `DUEÑO` del restaurante (según la matriz de permisos).
+- **Autenticación:** Pública (no requiere token JWT, según APG-46).
+- **Autorización:** Acceso público de solo lectura.
 
 ### Parámetros de Ruta
 - `restaurantId` (Integer): ID del restaurante a consultar.
@@ -59,6 +59,5 @@ Obtiene la información detallada de un restaurante en particular mediante su ID
   "creationDate": "2026-11-20T21:45:10.000"
 }
 ```
-- **401 Unauthorized:** No hay token, está expirado o es inválido.
-- **403 Forbidden:** El usuario autenticado no tiene permisos para ver este restaurante (no es el dueño).
+- **400 Bad Request:** El `restaurantId` no es un entero positivo válido.
 - **404 Not Found:** El restaurante especificado no existe en el sistema.
