@@ -341,9 +341,9 @@ class SecurityAndAuthIntegrationTest {
     class TokenValidationTests {
 
         @Test
-        @DisplayName("Access without token returns 401 Unauthorized")
+        @DisplayName("Access to protected endpoint without token returns 401 Unauthorized")
         void noToken_Returns401() throws Exception {
-            mockMvc.perform(get("/api/promociones/activas"))
+            mockMvc.perform(get("/api/coupons/usuario/1"))
                     .andExpect(status().isUnauthorized())
                     .andExpect(jsonPath("$.status").value(401))
                     .andExpect(jsonPath("$.message").value(containsString("Bearer token is missing")));
@@ -355,7 +355,7 @@ class SecurityAndAuthIntegrationTest {
             String validJwt = jwtService.generateToken(testUser10);
             String tamperedJwt = validJwt.substring(0, validJwt.length() - 5) + "ABCDE";
 
-            mockMvc.perform(get("/api/promociones/activas")
+            mockMvc.perform(get("/api/coupons/usuario/1")
                             .header(HttpHeaders.AUTHORIZATION, "Bearer " + tamperedJwt))
                     .andExpect(status().isUnauthorized())
                     .andExpect(jsonPath("$.status").value(401))
@@ -367,7 +367,7 @@ class SecurityAndAuthIntegrationTest {
         void expiredToken_Returns401() throws Exception {
             SecretKey key = Keys.hmacShaKeyFor(JWT_SECRET.getBytes(StandardCharsets.UTF_8));
             Date now = new Date();
-            Date expiredDate = new Date(now.getTime() - 100_000); // Expired in the past
+            Date expiredDate = new Date(now.getTime() - 100_000);
 
             String expiredJwt = Jwts.builder()
                     .subject("10")
@@ -377,7 +377,7 @@ class SecurityAndAuthIntegrationTest {
                     .signWith(key)
                     .compact();
 
-            mockMvc.perform(get("/api/promociones/activas")
+            mockMvc.perform(get("/api/coupons/usuario/1")
                             .header(HttpHeaders.AUTHORIZATION, "Bearer " + expiredJwt))
                     .andExpect(status().isUnauthorized())
                     .andExpect(jsonPath("$.status").value(401))
@@ -385,8 +385,36 @@ class SecurityAndAuthIntegrationTest {
         }
 
         @Test
-        @DisplayName("Access with valid signed JWT returns 200 OK")
+        @DisplayName("Access with valid signed JWT returns 200 OK on protected endpoint")
         void validJwt_Returns200() throws Exception {
+            String jwt = jwtService.generateToken(testUser10);
+            when(associatePromotionService.getUserCoupons(10)).thenReturn(List.of());
+
+            mockMvc.perform(get("/api/coupons/usuario/10")
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwt))
+                    .andExpect(status().isOk());
+        }
+    }
+
+    // =========================================================================
+    // 3b. LECTURA PÚBLICA: catálogo y restaurante sin JWT (APG-78)
+    // =========================================================================
+    @Nested
+    @DisplayName("Public Read Endpoints (APG-78)")
+    class PublicEndpointTests {
+
+        @Test
+        @DisplayName("GET /api/promociones/activas returns 200 without Bearer token")
+        void activeCatalog_NoToken_Returns200() throws Exception {
+            when(discountRepository.findActivePromotions()).thenReturn(List.of());
+
+            mockMvc.perform(get("/api/promociones/activas"))
+                    .andExpect(status().isOk());
+        }
+
+        @Test
+        @DisplayName("GET /api/promociones/activas also works with valid JWT")
+        void activeCatalog_WithJwt_Returns200() throws Exception {
             String jwt = jwtService.generateToken(testUser10);
             when(discountRepository.findActivePromotions()).thenReturn(List.of());
 
