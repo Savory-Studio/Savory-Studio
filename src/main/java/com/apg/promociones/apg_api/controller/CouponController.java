@@ -5,6 +5,7 @@ import com.apg.promociones.apg_api.dto.AssociatePromotionRequest;
 import com.apg.promociones.apg_api.dto.AssociatePromotionResponse;
 import com.apg.promociones.apg_api.dto.ErrorResponse;
 import com.apg.promociones.apg_api.dto.UserDTOs.UserCouponResponse;
+import com.apg.promociones.apg_api.exception.BadRequestException;
 import com.apg.promociones.apg_api.exception.UnauthorizedException;
 import com.apg.promociones.apg_api.security.SecurityUtils;
 import com.apg.promociones.apg_api.service.AssociatePromotionService;
@@ -45,11 +46,48 @@ public class CouponController {
     private final AssociatePromotionService associatePromotionService;
     private final CouponQrService couponQrService;
 
-    @GetMapping("/{couponId}/qr")
+    @GetMapping("/{couponHash}/qr")
     @Operation(
-            summary = "Get coupon QR code image (PNG)",
+            summary = "Get coupon QR code image (PNG) by couponHash",
             description = "Generates on the fly a scannable PNG QR image encoding exclusively the persisted coupon_hash (UUID v4) "
                     + "without sequential IDs or personal data. Only the customer who owns the coupon can retrieve it."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Scannable PNG QR image encoding exclusively coupon_hash",
+                    content = @Content(mediaType = MediaType.IMAGE_PNG_VALUE,
+                            schema = @Schema(type = "string", format = "binary"))),
+            @ApiResponse(responseCode = "400", description = "Invalid couponHash format (must be a valid UUID)",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "401", description = "Missing, invalid, or expired Bearer token",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Authenticated user does not own the requested coupon",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Coupon not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public ResponseEntity<byte[]> getCouponQrByHash(
+            @Parameter(description = "UUID hash of the coupon whose QR code is requested",
+                    example = "a3f1b2c4-d5e6-7890-abcd-ef1234567890", required = true)
+            @PathVariable("couponHash") String couponHash) {
+        Integer authenticatedUserId = SecurityUtils.getCurrentUserId()
+                .orElseThrow(() -> new UnauthorizedException("Could not identify the authenticated user."));
+        byte[] qrImage = couponQrService.generateCouponQrPng(couponHash, authenticatedUserId);
+        return ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_PNG)
+                .cacheControl(CacheControl.noStore())
+                .body(qrImage);
+    }
+
+    @Deprecated
+    @GetMapping("/{couponId:-?\\d+}/qr")
+    @Operation(
+            summary = "[Legacy Alias] Get coupon QR code image (PNG) by numeric couponId",
+            description = "Backward-compatible alias for GET /api/coupons/{couponHash}/qr.",
+            deprecated = true
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Scannable PNG QR image encoding exclusively coupon_hash",
@@ -69,7 +107,7 @@ public class CouponController {
                             schema = @Schema(implementation = ErrorResponse.class)))
     })
     public ResponseEntity<byte[]> getCouponQr(
-            @Parameter(description = "ID of the coupon whose QR code is requested", example = "15", required = true)
+            @Parameter(description = "Numeric ID of the coupon whose QR code is requested", example = "15", required = true)
             @PathVariable("couponId") Integer couponId) {
         Integer authenticatedUserId = SecurityUtils.getCurrentUserId()
                 .orElseThrow(() -> new UnauthorizedException("Could not identify the authenticated user."));
@@ -114,16 +152,15 @@ public class CouponController {
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(
             summary = "Associate an active promotion with a customer",
-            description = "Creates an UNUSED coupon linking the customer and the promotion after verifying that the promotion exists and is currently valid. The customer identity is derived from the authenticated JWT session."
+            description = "Creates an UNUSED coupon linking the customer and the promotion after verifying that the promotion exists and is currently valid. "
+                    + "The customer identity is derived exclusively from the authenticated JWT session; sending userId in the request body is rejected."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Promotion associated with the customer profile",
                     content = @Content(schema = @Schema(implementation = AssociatePromotionResponse.class))),
-            @ApiResponse(responseCode = "400", description = "Missing or invalid request data",
+            @ApiResponse(responseCode = "400", description = "Missing/invalid request data or prohibited userId field in body",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "401", description = "Missing, invalid, or expired Bearer token",
-                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
-            @ApiResponse(responseCode = "403", description = "Authenticated user does not match requested userId",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "User or promotion does not exist",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
@@ -135,8 +172,9 @@ public class CouponController {
                 .orElseThrow(() -> new UnauthorizedException(
                         "The Bearer token is missing. Send Authorization: Bearer <token>."));
 
-        if (request.getUserId() != null && !authUserId.equals(request.getUserId())) {
-            throw new AccessDeniedException("Acceso denegado: no puede asociar promociones a otro usuario");
+        if (request.getUserId() != null) {
+            throw new BadRequestException(
+                    "El campo userId no debe enviarse en el cuerpo de la petición; el usuario se identifica mediante el token JWT.");
         }
 
         return associatePromotionService.associate(authUserId, request);
