@@ -2,6 +2,7 @@ package com.apg.promociones.apg_api.service;
 
 import com.apg.promociones.apg_api.dto.PromotionMetricsProjection;
 import com.apg.promociones.apg_api.dto.PromotionMetricsResponse;
+import com.apg.promociones.apg_api.exception.BadRequestException;
 import com.apg.promociones.apg_api.exception.ResourceNotFoundException;
 import com.apg.promociones.apg_api.repository.DiscountRepository;
 import lombok.RequiredArgsConstructor;
@@ -37,6 +38,9 @@ public class PromotionMetricsService {
 
     @Transactional
     public void recordView(Integer promotionId) {
+        if (promotionId == null || promotionId <= 0) {
+            throw new BadRequestException("The promotionId must be a positive integer.");
+        }
         int updated = discountRepository.incrementViewCount(promotionId);
         if (updated == 0) {
             throw new ResourceNotFoundException("Promotion not found.");
@@ -58,6 +62,10 @@ public class PromotionMetricsService {
     public PromotionMetricsResponse getMetricsByPromotionId(Integer discountId) {
         Integer authUserId = SecurityUtils.getCurrentUserId()
                 .orElseThrow(() -> new UnauthorizedException("Could not identify the authenticated user."));
+
+        if (discountId == null || discountId <= 0) {
+            throw new BadRequestException("The discountId must be a positive integer.");
+        }
 
         Discount discount = discountRepository.findById(discountId)
                 .orElseThrow(() -> new ResourceNotFoundException("Promotion not found."));

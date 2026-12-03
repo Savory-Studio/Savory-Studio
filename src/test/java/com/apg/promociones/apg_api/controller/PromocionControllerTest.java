@@ -3,8 +3,14 @@ package com.apg.promociones.apg_api.controller;
 import com.apg.promociones.apg_api.dto.ActivePromotionResponse;
 import com.apg.promociones.apg_api.dto.PromocionRequest;
 import com.apg.promociones.apg_api.dto.PromocionResponse;
+import com.apg.promociones.apg_api.dto.PromotionMetricsResponse;
+import com.apg.promociones.apg_api.exception.BadRequestException;
 import com.apg.promociones.apg_api.exception.GlobalExceptionHandler;
+import com.apg.promociones.apg_api.exception.ResourceNotFoundException;
+import com.apg.promociones.apg_api.exception.UnauthorizedException;
 import com.apg.promociones.apg_api.service.PromocionService;
+import com.apg.promociones.apg_api.service.PromotionMetricsService;
+import org.springframework.security.access.AccessDeniedException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -45,6 +51,9 @@ class PromocionControllerTest {
 
     @Mock
     private PromocionService promocionService;
+
+    @Mock
+    private PromotionMetricsService promotionMetricsService;
 
     @InjectMocks
     private PromocionController promocionController;
@@ -212,5 +221,75 @@ class PromocionControllerTest {
         assertEquals(1, captor.getValue().getMaxUseAmountPerUser());
         assertEquals(LocalDateTime.of(2026, 10, 30, 12, 0), captor.getValue().getStartTimestamp());
         assertEquals(LocalDateTime.of(2026, 10, 30, 13, 0), captor.getValue().getEndTimestamp());
+    }
+
+    @Test
+    void returns200WithExactSixAggregateMetricsFields() throws Exception {
+        PromotionMetricsResponse response = PromotionMetricsResponse.builder()
+                .promotionId(1)
+                .promotionName("Almuerzo 20% off")
+                .restaurantId(5)
+                .viewCount(42)
+                .totalClaimed(10L)
+                .totalRedeemed(3L)
+                .build();
+        when(promotionMetricsService.getMetricsByPromotionId(1)).thenReturn(response);
+
+        mockMvc.perform(get("/api/promociones/1/metrics")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(6))
+                .andExpect(jsonPath("$.promotionId").value(1))
+                .andExpect(jsonPath("$.promotionName").value("Almuerzo 20% off"))
+                .andExpect(jsonPath("$.restaurantId").value(5))
+                .andExpect(jsonPath("$.viewCount").value(42))
+                .andExpect(jsonPath("$.totalClaimed").value(10))
+                .andExpect(jsonPath("$.totalRedeemed").value(3));
+
+        verify(promotionMetricsService).getMetricsByPromotionId(1);
+        verifyNoInteractions(promocionService);
+    }
+
+    @Test
+    void returns400WhenDiscountIdIsNonNumericOrNonPositive() throws Exception {
+        mockMvc.perform(get("/api/promociones/abc/metrics")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("The value of discountId is invalid."));
+
+        verifyNoInteractions(promotionMetricsService);
+
+        when(promotionMetricsService.getMetricsByPromotionId(0))
+                .thenThrow(new BadRequestException("The discountId must be a positive integer."));
+
+        mockMvc.perform(get("/api/promociones/0/metrics")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("The discountId must be a positive integer."));
+    }
+
+    @Test
+    void maps401_403_404FromMetricsServiceThroughGlobalExceptionHandler() throws Exception {
+        when(promotionMetricsService.getMetricsByPromotionId(1))
+                .thenThrow(new UnauthorizedException("Could not identify the authenticated user."));
+        mockMvc.perform(get("/api/promociones/1/metrics"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401));
+
+        when(promotionMetricsService.getMetricsByPromotionId(2))
+                .thenThrow(new AccessDeniedException("You do not have permission to view metrics for this promotion."));
+        mockMvc.perform(get("/api/promociones/2/metrics"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.message").value("You do not have permission to view metrics for this promotion."));
+
+        when(promotionMetricsService.getMetricsByPromotionId(999))
+                .thenThrow(new ResourceNotFoundException("Promotion not found."));
+        mockMvc.perform(get("/api/promociones/999/metrics"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value("Promotion not found."));
     }
 }

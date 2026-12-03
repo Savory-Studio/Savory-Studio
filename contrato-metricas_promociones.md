@@ -27,7 +27,7 @@ Esta funcionalidad reutiliza la infraestructura de seguridad JWT y el esquema de
 
 ### 3.1. Obtener Métricas Agregadas de una Promoción
 
-Retorna los contadores agregados de rendimiento de una promoción sin incrementar su contador de vistas ni exponer identidades o datos personales de los clientes. El acceso está restringido estrictamente al propietario (`owner`) del restaurante al que pertenece la promoción.
+Retorna los contadores agregados de rendimiento de una promoción sin incrementar su contador de vistas ni exponer identidades o datos personales de los clientes. El acceso está restringido estrictamente al propietario (`owner`) del restaurante al que pertenece la promoción (incluyendo rechazo `403 Forbidden` para clientes, propietarios de otros restaurantes y personal vinculado en `restaurant_staff`).
 
 - **URL:** `/api/promociones/{discountId}/metrics`
 - **Método:** `GET`
@@ -66,43 +66,40 @@ Retorna los contadores agregados de rendimiento de una promoción sin incrementa
   | `totalClaimed` | `Long` | Cantidad total de cupones reclamados (asociados) para esta promoción. |
   | `totalRedeemed` | `Long` | Cantidad total de cupones efectivamente canjeados (`coupon_status = 'USED'`). |
 
-- **400 Bad Request** (Formato inválido de `discountId`, por ejemplo texto en lugar de entero):
+- **400 Bad Request** (Formato inválido o no positivo de `discountId`, por ejemplo texto o `<= 0`):
   ```json
   {
-    "timestamp": "2026-11-27T20:30:00.000",
     "status": 400,
-    "error": "Bad Request",
-    "message": "Invalid parameter format."
+    "message": "The discountId must be a positive integer.",
+    "timestamp": "2026-11-27T20:30:00.000"
   }
   ```
+  > Para valores no numéricos (como `/api/promociones/abc/metrics`), responde `"The value of discountId is invalid."`.
 
 - **401 Unauthorized** (Token `Bearer` ausente, inválido o expirado):
   ```json
   {
-    "timestamp": "2026-11-27T20:30:00.000",
     "status": 401,
-    "error": "Unauthorized",
     "message": "The Bearer token is invalid or expired."
   }
   ```
+  > Si falta la cabecera `Authorization`, responde `401` con `"The Bearer token is missing. Send Authorization: Bearer <token>."`.
 
-- **403 Forbidden** (El usuario autenticado no es el propietario del restaurante dueño de la promoción):
+- **403 Forbidden** (El usuario autenticado no es el propietario del restaurante dueño de la promoción, incluyendo personal de `restaurant_staff`):
   ```json
   {
-    "timestamp": "2026-11-27T20:30:00.000",
     "status": 403,
-    "error": "Forbidden",
-    "message": "You do not have permission to view metrics for this promotion."
+    "message": "You do not have permission to view metrics for this promotion.",
+    "timestamp": "2026-11-27T20:30:00.000"
   }
   ```
 
 - **404 Not Found** (No existe una promoción con el `discountId` indicado):
   ```json
   {
-    "timestamp": "2026-11-27T20:30:00.000",
     "status": 404,
-    "error": "Not Found",
-    "message": "Promotion not found."
+    "message": "Promotion not found.",
+    "timestamp": "2026-11-27T20:30:00.000"
   }
   ```
 
@@ -131,6 +128,6 @@ Para validar correctamente la funcionalidad en Postman o Swagger UI (`http://loc
 1. Enviar `GET /api/promociones/99999/metrics` con un token JWT válido.
 2. **Resultado esperado:** Código `404 Not Found` con el mensaje `"Promotion not found."`.
 
-### Caso 5: Formato inválido en el parámetro `discountId`
-1. Enviar `GET /api/promociones/abc/metrics` con un token JWT válido.
+### Caso 5: Formato inválido o no positivo en el parámetro `discountId`
+1. Enviar `GET /api/promociones/abc/metrics`, `GET /api/promociones/0/metrics` o `GET /api/promociones/-1/metrics` con un token JWT válido.
 2. **Resultado esperado:** Código `400 Bad Request`.
