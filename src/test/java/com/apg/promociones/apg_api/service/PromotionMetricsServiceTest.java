@@ -2,6 +2,7 @@ package com.apg.promociones.apg_api.service;
 
 import com.apg.promociones.apg_api.dto.PromotionMetricsProjection;
 import com.apg.promociones.apg_api.dto.PromotionMetricsResponse;
+import com.apg.promociones.apg_api.exception.BadRequestException;
 import com.apg.promociones.apg_api.exception.ResourceNotFoundException;
 import com.apg.promociones.apg_api.repository.DiscountRepository;
 import org.junit.jupiter.api.Test;
@@ -203,6 +204,59 @@ class PromotionMetricsServiceTest {
                     () -> service.getMetricsByPromotionId(1));
 
             verifyNoMoreInteractions(discountRepository);
+        }
+    }
+
+    @Test
+    void getMetricsByPromotionIdThrows400WhenDiscountIdIsNotPositive() {
+        try (MockedStatic<SecurityUtils> securityMock = mockStatic(SecurityUtils.class)) {
+            securityMock.when(SecurityUtils::getCurrentUserId).thenReturn(Optional.of(10));
+
+            BadRequestException zeroEx = assertThrows(
+                    BadRequestException.class,
+                    () -> service.getMetricsByPromotionId(0));
+            assertEquals("The discountId must be a positive integer.", zeroEx.getMessage());
+
+            BadRequestException negEx = assertThrows(
+                    BadRequestException.class,
+                    () -> service.getMetricsByPromotionId(-5));
+            assertEquals("The discountId must be a positive integer.", negEx.getMessage());
+
+            verifyNoMoreInteractions(discountRepository);
+        }
+    }
+
+    @Test
+    void recordViewThrows400WhenPromotionIdIsNotPositive() {
+        BadRequestException zeroEx = assertThrows(
+                BadRequestException.class,
+                () -> service.recordView(0));
+        assertEquals("The promotionId must be a positive integer.", zeroEx.getMessage());
+
+        BadRequestException negEx = assertThrows(
+                BadRequestException.class,
+                () -> service.recordView(-1));
+        assertEquals("The promotionId must be a positive integer.", negEx.getMessage());
+
+        verifyNoMoreInteractions(discountRepository);
+    }
+
+    @Test
+    void getMetricsByPromotionIdDoesNotCallIncrementViewCount() {
+        User owner = User.builder().id(10).build();
+        Restaurant restaurant = Restaurant.builder().id(5).owner(owner).build();
+        Discount discount = Discount.builder().id(1).restaurant(restaurant).build();
+        PromotionMetricsProjection p = projection(1, "Almuerzo 20% off", 5, 12, 4L, 2L);
+
+        when(discountRepository.findById(1)).thenReturn(Optional.of(discount));
+        when(discountRepository.findPromotionMetricsByPromotionId(1)).thenReturn(Optional.of(p));
+
+        try (MockedStatic<SecurityUtils> securityMock = mockStatic(SecurityUtils.class)) {
+            securityMock.when(SecurityUtils::getCurrentUserId).thenReturn(Optional.of(10));
+
+            service.getMetricsByPromotionId(1);
+
+            verify(discountRepository, never()).incrementViewCount(anyInt());
         }
     }
 }
