@@ -104,6 +104,58 @@ class CouponQrControllerTest {
         otherUserToken = jwtService.generateToken(otherUser);
     }
 
+    // ENDPOINTS CANÓNICOS POR COUPON_HASH (APG-81)
+
+    @Test
+    void returns200PngByCouponHashWhenRequestedByOwner() throws Exception {
+        when(couponRepository.findByCouponHash(COUPON_HASH)).thenReturn(Optional.of(ownerCoupon));
+
+        MvcResult result = mockMvc.perform(get("/api/coupons/" + COUPON_HASH + "/qr")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.IMAGE_PNG))
+                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, containsString("no-store")))
+                .andReturn();
+
+        byte[] body = result.getResponse().getContentAsByteArray();
+        assertValidPngAndExactHash(body, COUPON_HASH);
+    }
+
+    @Test
+    void supportsCuponesAliasByCouponHash() throws Exception {
+        when(couponRepository.findByCouponHash(COUPON_HASH)).thenReturn(Optional.of(ownerCoupon));
+
+        MvcResult result = mockMvc.perform(get("/api/cupones/" + COUPON_HASH + "/qr")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.IMAGE_PNG))
+                .andReturn();
+
+        byte[] body = result.getResponse().getContentAsByteArray();
+        assertValidPngAndExactHash(body, COUPON_HASH);
+    }
+
+    @Test
+    void returns403And404ForCouponHashEndpoint() throws Exception {
+        when(couponRepository.findByCouponHash(COUPON_HASH)).thenReturn(Optional.of(ownerCoupon));
+
+        mockMvc.perform(get("/api/coupons/" + COUPON_HASH + "/qr")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + otherUserToken))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.status").value(403));
+
+        String missingHash = "00000000-0000-4000-8000-000000000000";
+        when(couponRepository.findByCouponHash(missingHash)).thenReturn(Optional.empty());
+
+        mockMvc.perform(get("/api/coupons/" + missingHash + "/qr")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.message").value("Coupon not found."));
+    }
+
+    // ALIAS LEGACY POR COUPON_ID
+
     @Test
     void returns200PngWithExactCouponHashWhenRequestedByOwner_QR01() throws Exception {
         when(couponRepository.findById(15)).thenReturn(Optional.of(ownerCoupon));
@@ -181,7 +233,7 @@ class CouponQrControllerTest {
     }
 
     @Test
-    void returns400WhenCouponIdIsNonPositiveOrNonNumeric_QR06() throws Exception {
+    void returns400WhenCouponIdIsNonPositiveOrInvalidHash_QR06() throws Exception {
         mockMvc.perform(get("/api/coupons/0/qr")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerToken))
                 .andExpect(status().isBadRequest())
@@ -200,7 +252,7 @@ class CouponQrControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.message").value("The value of couponId is invalid."));
+                .andExpect(jsonPath("$.message").value("The couponHash must be a valid UUID."));
 
         verifyNoInteractions(couponRepository);
     }

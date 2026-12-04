@@ -35,6 +35,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ExtendWith(MockitoExtension.class)
 class CouponControllerTest {
 
+    private static final String USER_ID_PROHIBITED_MESSAGE =
+            "El campo userId no debe enviarse en el cuerpo de la petición; el usuario se identifica mediante el token JWT.";
+
     @Mock
     private AssociatePromotionService associatePromotionService;
 
@@ -116,31 +119,7 @@ class CouponControllerTest {
     }
 
     @Test
-    void returns201WhenAssociationSucceeds() throws Exception {
-        when(associatePromotionService.associate(eq(10), any(AssociatePromotionRequest.class)))
-                .thenReturn(AssociatePromotionResponse.builder()
-                        .couponId(99)
-                        .userId(10)
-                        .promotionId(20)
-                        .couponHash("a3f1b2c4-d5e6-7890-abcd-ef1234567890")
-                        .status("UNUSED")
-                        .claimTimestamp(LocalDateTime.of(2026, 10, 26, 16, 0))
-                        .message("Promoción guardada en el perfil del cliente.")
-                        .build());
-
-        mockMvc.perform(post("/api/coupons")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"userId\":10,\"promotionId\":20}"))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.couponId").value(99))
-                .andExpect(jsonPath("$.userId").value(10))
-                .andExpect(jsonPath("$.promotionId").value(20))
-                .andExpect(jsonPath("$.couponHash").value("a3f1b2c4-d5e6-7890-abcd-ef1234567890"))
-                .andExpect(jsonPath("$.status").value("UNUSED"));
-    }
-
-    @Test
-    void returns201WhenUserIdIsOmittedInBodyAndDerivedFromAuthentication() throws Exception {
+    void returns201WhenAssociationSucceedsWithAuthenticatedUser() throws Exception {
         when(associatePromotionService.associate(eq(10), any(AssociatePromotionRequest.class)))
                 .thenReturn(AssociatePromotionResponse.builder()
                         .couponId(99)
@@ -164,13 +143,26 @@ class CouponControllerTest {
     }
 
     @Test
-    void returns403WhenAttemptingToAssociatePromotionForDifferentUser() throws Exception {
+    void returns400WhenUserIdIsSentInBodyEvenIfMatchingAuthenticatedUser_APG46() throws Exception {
+        mockMvc.perform(post("/api/coupons")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"userId\":10,\"promotionId\":20}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value(USER_ID_PROHIBITED_MESSAGE));
+
+        verifyNoInteractions(associatePromotionService);
+    }
+
+    @Test
+    void returns400WhenAttemptingToSpoofDifferentUserIdInBody_APG46() throws Exception {
         mockMvc.perform(post("/api/coupons")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"userId\":999,\"promotionId\":20}"))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.status").value(403))
-                .andExpect(jsonPath("$.message").value("Acceso denegado: no puede asociar promociones a otro usuario"));
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value(USER_ID_PROHIBITED_MESSAGE));
+
         verifyNoInteractions(associatePromotionService);
     }
 
@@ -183,7 +175,7 @@ class CouponControllerTest {
 
         unauthenticatedMvc.perform(post("/api/coupons")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"userId\":10,\"promotionId\":20}"))
+                        .content("{\"promotionId\":20}"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401));
         verifyNoInteractions(associatePromotionService);
@@ -201,7 +193,7 @@ class CouponControllerTest {
     void returns400WhenPromotionIdIsMissingInBody() throws Exception {
         mockMvc.perform(post("/api/coupons")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"userId\":10}"))
+                        .content("{\"promotionId\":null}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("The promotionId field is required."));
     }
@@ -213,7 +205,7 @@ class CouponControllerTest {
 
         mockMvc.perform(post("/api/coupons")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"userId\":10,\"promotionId\":999}"))
+                        .content("{\"promotionId\":999}"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Promotion not found."));
     }
@@ -225,7 +217,7 @@ class CouponControllerTest {
 
         mockMvc.perform(post("/api/coupons")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"userId\":10,\"promotionId\":20}"))
+                        .content("{\"promotionId\":20}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("This promotion has expired."));
     }
@@ -238,7 +230,7 @@ class CouponControllerTest {
         mockMvc.perform(post("/api/coupons")
                         .header("X-User-Id", "999")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"userId\":999,\"promotionId\":20}"))
+                        .content("{\"promotionId\":20}"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("User not found."));
     }

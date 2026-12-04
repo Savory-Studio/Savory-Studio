@@ -46,7 +46,7 @@ public class CouponController {
     private final AssociatePromotionService associatePromotionService;
     private final CouponQrService couponQrService;
 
-    @GetMapping("/{couponHash}/qr")
+    @GetMapping("/{couponHash:.*[^0-9-].*|.+-+.*}/qr")
     @Operation(
             summary = "Get coupon QR code image (PNG) by couponHash",
             description = "Generates on the fly a scannable PNG QR image encoding exclusively the persisted coupon_hash (UUID v4) "
