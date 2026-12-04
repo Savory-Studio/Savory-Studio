@@ -82,11 +82,48 @@ public class AuthController {
         return ResponseEntity.ok(response);
     }
 
-    @PostMapping("/forgot-password")
+    @PostMapping("/password/forgot")
     @SecurityRequirements()
     @Operation(
             summary = "Request password recovery email",
-            description = "Generates a single-use, time-limited reset token and sends it via email. Always returns 200 OK with a generic message to avoid email enumeration."
+            description = "Generates a single-use, time-limited reset token and sends it via email. Always returns 202 Accepted with a generic message to avoid email enumeration."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "202", description = "Password recovery request accepted",
+                    content = @Content(schema = @Schema(implementation = PasswordRecoveryResponse.class))),
+            @ApiResponse(responseCode = "400", description = "Invalid email format or missing field",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public ResponseEntity<PasswordRecoveryResponse> forgotPassword(
+            @Valid @RequestBody ForgotPasswordRequest request) {
+        return ResponseEntity.status(HttpStatus.ACCEPTED)
+                .body(passwordRecoveryService.requestPasswordReset(request));
+    }
+
+    @PostMapping("/password/reset")
+    @SecurityRequirements()
+    @Operation(
+            summary = "Reset password using recovery token",
+            description = "Validates the single-use recovery token, updates the user's password with BCrypt, and invalidates the token. Returns 204 No Content."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Password updated successfully (no response body)"),
+            @ApiResponse(responseCode = "400", description = "Invalid, expired, or already-used token, or invalid new password",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public ResponseEntity<Void> resetPassword(
+            @Valid @RequestBody ResetPasswordRequest request) {
+        passwordRecoveryService.resetPassword(request);
+        return ResponseEntity.noContent().build();
+    }
+
+    @Deprecated
+    @PostMapping("/forgot-password")
+    @SecurityRequirements()
+    @Operation(
+            summary = "[Legacy Alias] Request password recovery email",
+            description = "Backward-compatible alias for POST /api/auth/password/forgot returning 200 OK.",
+            deprecated = true
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Generic confirmation response",
@@ -94,16 +131,18 @@ public class AuthController {
             @ApiResponse(responseCode = "400", description = "Invalid email format or missing field",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    public ResponseEntity<PasswordRecoveryResponse> forgotPassword(
+    public ResponseEntity<PasswordRecoveryResponse> forgotPasswordLegacy(
             @Valid @RequestBody ForgotPasswordRequest request) {
         return ResponseEntity.ok(passwordRecoveryService.requestPasswordReset(request));
     }
 
+    @Deprecated
     @PostMapping("/reset-password")
     @SecurityRequirements()
     @Operation(
-            summary = "Reset password using recovery token",
-            description = "Validates the single-use recovery token, updates the user's password with BCrypt, and invalidates the token."
+            summary = "[Legacy Alias] Reset password using recovery token",
+            description = "Backward-compatible alias for POST /api/auth/password/reset returning 200 OK.",
+            deprecated = true
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Password updated successfully",
@@ -111,7 +150,7 @@ public class AuthController {
             @ApiResponse(responseCode = "400", description = "Invalid, expired, or already-used token, or invalid new password",
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
-    public ResponseEntity<PasswordRecoveryResponse> resetPassword(
+    public ResponseEntity<PasswordRecoveryResponse> resetPasswordLegacy(
             @Valid @RequestBody ResetPasswordRequest request) {
         return ResponseEntity.ok(passwordRecoveryService.resetPassword(request));
     }
