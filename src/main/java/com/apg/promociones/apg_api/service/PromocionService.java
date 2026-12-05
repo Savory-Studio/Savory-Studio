@@ -3,6 +3,7 @@ package com.apg.promociones.apg_api.service;
 import com.apg.promociones.apg_api.dto.ActivePromotionResponse;
 import com.apg.promociones.apg_api.dto.PromocionRequest;
 import com.apg.promociones.apg_api.dto.PromocionResponse;
+import com.apg.promociones.apg_api.dto.PromotionDetailResponse;
 import com.apg.promociones.apg_api.exception.BadRequestException;
 import com.apg.promociones.apg_api.exception.PromocionExceptions.PromocionDuplicadaException;
 import com.apg.promociones.apg_api.exception.ResourceNotFoundException;
@@ -53,6 +54,34 @@ public class PromocionService {
         return discountRepository.findActivePromotions().stream()
                 .map(this::toActivePromotionResponse)
                 .toList();
+    }
+
+    @Transactional
+    public PromotionDetailResponse getPromotionDetail(Integer discountId) {
+        Discount discount = discountRepository.findById(discountId)
+                .orElseThrow(() -> new ResourceNotFoundException("Promoción no encontrada."));
+
+        discountRepository.incrementViewCount(discountId);
+
+        Restaurant restaurant = discount.getRestaurant();
+        return PromotionDetailResponse.builder()
+                .discountId(discount.getId())
+                .restaurantId(restaurant != null ? restaurant.getId() : null)
+                .restaurantName(restaurant != null ? restaurant.getName() : null)
+                .name(discount.getName())
+                .applicableProducts(discount.getApplicableProducts())
+                .type(discount.getType() != null ? discount.getType().name() : null)
+                .amount(discount.getAmount())
+                .customerTakesAmount(discount.getCustomerTakesAmount())
+                .customerPaysAmount(discount.getCustomerPaysAmount())
+                .status(discount.getStatus() != null ? discount.getStatus().name() : null)
+                .startTimestamp(discount.getStartTimestamp())
+                .endTimestamp(discount.getEndTimestamp())
+                .maxUses(discount.getMaxUses())
+                .maxUseAmountPerUser(discount.getMaxUseAmountPerUser())
+                .imageUrl(discount.getImageUrl())
+                .additionalUseConditions(discount.getAdditionalUseConditions())
+                .build();
     }
 
     @Transactional
