@@ -513,7 +513,7 @@ class SecurityAndAuthIntegrationTest {
         @DisplayName("Publishing promotion for owned restaurant returns 201 Created")
         void publishPromotion_OwnedRestaurant_Returns201() throws Exception {
             String jwtUser10 = jwtService.generateToken(testUser10);
-            when(restaurantRepository.findById(1)).thenReturn(Optional.of(restaurantUser10));
+            when(restaurantRepository.findByIdForUpdate(1)).thenReturn(Optional.of(restaurantUser10));
 
             String body = """
                     {
@@ -543,7 +543,7 @@ class SecurityAndAuthIntegrationTest {
         @DisplayName("Publishing promotion for unowned restaurant returns 403 Forbidden")
         void publishPromotion_UnownedRestaurant_Returns403() throws Exception {
             String jwtUser10 = jwtService.generateToken(testUser10); // User 10
-            when(restaurantRepository.findById(2)).thenReturn(Optional.of(restaurantUser99)); // Restaurant owned by User 99
+            when(restaurantRepository.findByIdForUpdate(2)).thenReturn(Optional.of(restaurantUser99)); // Restaurant owned by User 99
 
             String body = """
                     {
@@ -569,7 +569,7 @@ class SecurityAndAuthIntegrationTest {
         @DisplayName("Publishing promotion as authorized restaurant staff returns 201 Created (REST-05)")
         void publishPromotion_AuthorizedStaff_Returns201() throws Exception {
             String jwtUser10 = jwtService.generateToken(testUser10);
-            when(restaurantRepository.findById(2)).thenReturn(Optional.of(restaurantUser99));
+            when(restaurantRepository.findByIdForUpdate(2)).thenReturn(Optional.of(restaurantUser99));
             when(restaurantStaffRepository.existsByUserIdAndRestaurantId(10, 2)).thenReturn(true);
 
             String body = """
