@@ -194,12 +194,12 @@ class PromotionMetricsQaIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"promotionId\":" + promoId + "}"))
                 .andExpect(status().isConflict());
-        // Anti-spoofing userId mismatch (403)
+        // The JWT supplies the customer identity. A body userId is invalid (400).
         mvc.perform(post("/api/coupons")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + customer2.token())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"userId\":" + customer1.userId() + ",\"promotionId\":" + promoId + "}"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isBadRequest());
         // Missing / invalid token (401)
         mvc.perform(post("/api/coupons")
                         .contentType(MediaType.APPLICATION_JSON)

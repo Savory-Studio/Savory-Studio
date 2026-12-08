@@ -148,15 +148,19 @@ class CouponRedemptionExtendedQaIntegrationTest {
                     .andExpect(jsonPath("$.status").value(401));
         }
 
-        // 403 anti-spoofing: mismatched userId in body or spoofed X-User-Id alongside valid JWT
+        // Reject body-supplied userId for both aliases, including explicit null.
         for (String route : List.of("/api/coupons", "/api/cupones")) {
-            mvc.perform(post(route)
-                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + customer1.token())
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"userId\":" + customer2.userId() + ",\"promotionId\":" + activePromoId + "}"))
-                    .andExpect(status().isForbidden())
-                    .andExpect(jsonPath("$.status").value(403))
-                    .andExpect(jsonPath("$.message").value(containsString("otro usuario")));
+            for (String userIdValue : List.of(String.valueOf(customer2.userId()), "null")) {
+                mvc.perform(post(route)
+                                .header(HttpHeaders.AUTHORIZATION, "Bearer " + customer1.token())
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                        {"userId":%s,"promotionId":%d}
+                                        """.formatted(userIdValue, activePromoId)))
+                        .andExpect(status().isBadRequest())
+                        .andExpect(jsonPath("$.status").value(400))
+                        .andExpect(jsonPath("$.message").value(containsString("El campo userId no debe enviarse")));
+            }
         }
 
         mvc.perform(get("/api/cupones/usuario/" + customer2.userId())

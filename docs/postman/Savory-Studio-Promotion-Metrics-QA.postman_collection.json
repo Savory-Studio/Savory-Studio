@@ -61,7 +61,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/register" },
+						"url": "{{baseUrl}}/api/auth/register",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"firstName\": \"Laura\",\n  \"lastName\": \"Restrepo\",\n  \"birthday\": \"1990-03-14\",\n  \"email\": \"{{ownerAEmail}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
@@ -84,7 +84,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/login" },
+						"url": "{{baseUrl}}/api/auth/login",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"email\": \"{{ownerAEmail}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
@@ -116,7 +116,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/register" },
+						"url": "{{baseUrl}}/api/auth/register",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"firstName\": \"Esteban\",\n  \"lastName\": \"Quintero\",\n  \"birthday\": \"1989-11-08\",\n  \"email\": \"{{ownerBEmail}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
@@ -139,7 +139,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/login" },
+						"url": "{{baseUrl}}/api/auth/login",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"email\": \"{{ownerBEmail}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
@@ -171,7 +171,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/register" },
+						"url": "{{baseUrl}}/api/auth/register",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"firstName\": \"Camila\",\n  \"lastName\": \"Osorio\",\n  \"birthday\": \"1994-06-21\",\n  \"email\": \"{{staffAEmail}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
@@ -194,7 +194,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/login" },
+						"url": "{{baseUrl}}/api/auth/login",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"email\": \"{{staffAEmail}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
@@ -226,7 +226,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/register" },
+						"url": "{{baseUrl}}/api/auth/register",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"firstName\": \"PiiAlphaCliente\",\n  \"lastName\": \"CardenasSecret\",\n  \"birthday\": \"1998-01-25\",\n  \"email\": \"{{customer1Email}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
@@ -249,7 +249,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/login" },
+						"url": "{{baseUrl}}/api/auth/login",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"email\": \"{{customer1Email}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
@@ -281,7 +281,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/register" },
+						"url": "{{baseUrl}}/api/auth/register",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"firstName\": \"PiiBetaCliente\",\n  \"lastName\": \"GiraldoSecret\",\n  \"birthday\": \"1999-08-19\",\n  \"email\": \"{{customer2Email}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
@@ -304,7 +304,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/login" },
+						"url": "{{baseUrl}}/api/auth/login",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"email\": \"{{customer2Email}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
@@ -330,7 +330,7 @@
 							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" },
 							{ "key": "Content-Type", "value": "application/json" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/restaurantes" },
+						"url": "{{baseUrl}}/api/restaurantes",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"name\": \"Bistro Metricas A {{runTag}}\",\n  \"fullAddress\": \"Calle 70 #10-20\"\n}"
@@ -356,7 +356,7 @@
 							{ "key": "Authorization", "value": "Bearer {{ownerBToken}}" },
 							{ "key": "Content-Type", "value": "application/json" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/restaurantes" },
+						"url": "{{baseUrl}}/api/restaurantes",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"name\": \"Restaurante Metricas B {{runTag}}\",\n  \"fullAddress\": \"Carrera 23 #45-12\"\n}"
@@ -381,7 +381,7 @@
 							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" },
 							{ "key": "Content-Type", "value": "application/json" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff" },
+						"url": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"email\": \"{{staffAEmail}}\"\n}"
@@ -407,7 +407,7 @@
 							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" },
 							{ "key": "Content-Type", "value": "application/json" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/promociones" },
+						"url": "{{baseUrl}}/api/promociones",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"restaurantId\": {{restaurantAId}},\n  \"name\": \"Combo QA Metricas {{runTag}}\",\n  \"applicableProducts\": \"Almuerzo ejecutivo\",\n  \"type\": \"PERCENTAGE\",\n  \"amount\": 25,\n  \"maxUses\": 5,\n  \"maxUseAmountPerUser\": 2\n}"
@@ -433,7 +433,7 @@
 							{ "key": "Authorization", "value": "Bearer {{ownerBToken}}" },
 							{ "key": "Content-Type", "value": "application/json" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/promociones" },
+						"url": "{{baseUrl}}/api/promociones",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"restaurantId\": {{restaurantBId}},\n  \"name\": \"Promo Privada B {{runTag}}\",\n  \"applicableProducts\": \"Entradas\",\n  \"type\": \"PERCENTAGE\",\n  \"amount\": 15,\n  \"maxUses\": 5,\n  \"maxUseAmountPerUser\": 2\n}"
@@ -469,7 +469,7 @@
 					"request": {
 						"method": "GET",
 						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics" }
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
 					}
 				},
 				{
@@ -491,7 +491,7 @@
 					"request": {
 						"method": "GET",
 						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics" }
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
 					}
 				},
 				{
@@ -513,7 +513,7 @@
 							{ "key": "Authorization", "value": "Bearer {{customer1Token}}" },
 							{ "key": "Content-Type", "value": "application/json" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/coupons" },
+						"url": "{{baseUrl}}/api/coupons",
 						"body": { "mode": "raw", "raw": "{\"promotionId\": {{promoAId}}}" }
 					}
 				},
@@ -535,7 +535,7 @@
 					"request": {
 						"method": "GET",
 						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics" }
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
 					}
 				},
 				{
@@ -557,7 +557,7 @@
 							{ "key": "Authorization", "value": "Bearer {{customer2Token}}" },
 							{ "key": "Content-Type", "value": "application/json" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/coupons" },
+						"url": "{{baseUrl}}/api/coupons",
 						"body": { "mode": "raw", "raw": "{\"promotionId\": {{promoAId}}}" }
 					}
 				},
@@ -579,7 +579,7 @@
 					"request": {
 						"method": "GET",
 						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics" }
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
 					}
 				},
 				{
@@ -601,7 +601,7 @@
 							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" },
 							{ "key": "Content-Type", "value": "application/json" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/canjes" },
+						"url": "{{baseUrl}}/api/canjes",
 						"body": { "mode": "raw", "raw": "{\"couponHash\": \"{{coupon1Hash}}\"}" }
 					}
 				},
@@ -625,7 +625,7 @@
 					"request": {
 						"method": "GET",
 						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics" }
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
 					}
 				},
 				{
@@ -647,7 +647,7 @@
 							{ "key": "Authorization", "value": "Bearer {{customer1Token}}" },
 							{ "key": "Content-Type", "value": "application/json" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/coupons" },
+						"url": "{{baseUrl}}/api/coupons",
 						"body": { "mode": "raw", "raw": "{\"promotionId\": {{promoAId}}}" }
 					}
 				},
@@ -670,7 +670,7 @@
 							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" },
 							{ "key": "Content-Type", "value": "application/json" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/canjes" },
+						"url": "{{baseUrl}}/api/canjes",
 						"body": { "mode": "raw", "raw": "{\"couponHash\": \"{{coupon3Hash}}\"}" }
 					}
 				},
@@ -693,7 +693,7 @@
 					"request": {
 						"method": "GET",
 						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics" }
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
 					}
 				}
 			]
@@ -719,18 +719,18 @@
 							{ "key": "Authorization", "value": "Bearer {{customer2Token}}" },
 							{ "key": "Content-Type", "value": "application/json" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/coupons" },
+						"url": "{{baseUrl}}/api/coupons",
 						"body": { "mode": "raw", "raw": "{\"promotionId\": {{promoAId}}}" }
 					}
 				},
 				{
-					"name": "2.2  Rechazo reclamo con suplantación userId → 403",
+					"name": "2.2  Rechazo de reclamo con userId en el cuerpo → 400",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test('Status 403 Forbidden', () => pm.response.to.have.status(403));"
+									"pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));"
 								]
 							}
 						}
@@ -741,7 +741,7 @@
 							{ "key": "Authorization", "value": "Bearer {{customer2Token}}" },
 							{ "key": "Content-Type", "value": "application/json" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/coupons" },
+						"url": "{{baseUrl}}/api/coupons",
 						"body": { "mode": "raw", "raw": "{\"userId\": {{customer1Id}}, \"promotionId\": {{promoAId}}}" }
 					}
 				},
@@ -763,7 +763,7 @@
 							{ "key": "Authorization", "value": "Bearer {{customer2Token}}" },
 							{ "key": "Content-Type", "value": "application/json" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/canjes" },
+						"url": "{{baseUrl}}/api/canjes",
 						"body": { "mode": "raw", "raw": "{\"couponHash\": \"{{coupon2Hash}}\"}" }
 					}
 				},
@@ -785,7 +785,7 @@
 							{ "key": "Authorization", "value": "Bearer {{ownerBToken}}" },
 							{ "key": "Content-Type", "value": "application/json" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/canjes" },
+						"url": "{{baseUrl}}/api/canjes",
 						"body": { "mode": "raw", "raw": "{\"couponHash\": \"{{coupon2Hash}}\"}" }
 					}
 				},
@@ -807,7 +807,7 @@
 							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" },
 							{ "key": "Content-Type", "value": "application/json" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/canjes" },
+						"url": "{{baseUrl}}/api/canjes",
 						"body": { "mode": "raw", "raw": "{\"couponHash\": \"00000000-0000-4000-8000-000000000000\"}" }
 					}
 				},
@@ -829,7 +829,7 @@
 							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" },
 							{ "key": "Content-Type", "value": "application/json" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/canjes" },
+						"url": "{{baseUrl}}/api/canjes",
 						"body": { "mode": "raw", "raw": "{\"couponHash\": \"{{coupon1Hash}}\"}" }
 					}
 				},
@@ -854,7 +854,7 @@
 					"request": {
 						"method": "GET",
 						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics" }
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
 					}
 				}
 			]
@@ -882,7 +882,7 @@
 					"request": {
 						"method": "GET",
 						"header": [{ "key": "Authorization", "value": "Bearer {{ownerBToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/promociones/{{promoBId}}/metrics" }
+						"url": "{{baseUrl}}/api/promociones/{{promoBId}}/metrics"
 					}
 				},
 				{
@@ -901,7 +901,7 @@
 					"request": {
 						"method": "GET",
 						"header": [],
-						"url": { "raw": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics" }
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
 					}
 				},
 				{
@@ -920,7 +920,7 @@
 					"request": {
 						"method": "GET",
 						"header": [{ "key": "Authorization", "value": "Bearer invalid.jwt.token" }],
-						"url": { "raw": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics" }
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
 					}
 				},
 				{
@@ -939,7 +939,7 @@
 					"request": {
 						"method": "GET",
 						"header": [{ "key": "Authorization", "value": "Bearer {{customer1Token}}" }],
-						"url": { "raw": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics" }
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
 					}
 				},
 				{
@@ -958,7 +958,7 @@
 					"request": {
 						"method": "GET",
 						"header": [{ "key": "Authorization", "value": "Bearer {{ownerBToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics" }
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
 					}
 				},
 				{
@@ -977,7 +977,7 @@
 					"request": {
 						"method": "GET",
 						"header": [{ "key": "Authorization", "value": "Bearer {{staffAToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics" }
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
 					}
 				},
 				{
@@ -999,7 +999,7 @@
 							{ "key": "Authorization", "value": "Bearer {{ownerBToken}}" },
 							{ "key": "X-User-Id", "value": "{{ownerAId}}" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics" }
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
 					}
 				},
 				{
@@ -1018,7 +1018,7 @@
 					"request": {
 						"method": "GET",
 						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/promociones/999999/metrics" }
+						"url": "{{baseUrl}}/api/promociones/999999/metrics"
 					}
 				},
 				{
@@ -1037,7 +1037,7 @@
 					"request": {
 						"method": "GET",
 						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/promociones/0/metrics" }
+						"url": "{{baseUrl}}/api/promociones/0/metrics"
 					}
 				},
 				{
@@ -1056,7 +1056,7 @@
 					"request": {
 						"method": "GET",
 						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/promociones/abc/metrics" }
+						"url": "{{baseUrl}}/api/promociones/abc/metrics"
 					}
 				}
 			]
@@ -1097,7 +1097,7 @@
 					"request": {
 						"method": "GET",
 						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics" }
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
 					}
 				}
 			]

@@ -1,20 +1,24 @@
 package com.apg.promociones.apg_api.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
-import lombok.AllArgsConstructor;
+import lombok.AccessLevel;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
 @Schema(description = "Request payload to associate an active promotion with a customer profile")
 public class AssociatePromotionRequest {
 
-    @Schema(description = "Optional ID of the customer claiming the promotion. If provided, it must match the authenticated user.", example = "10")
-    private Integer userId;
+    @JsonIgnore
+    @Setter(AccessLevel.NONE)
+    private boolean userIdSupplied;
 
     @NotNull(message = "The promotionId field is required.")
     @Positive(message = "The promotionId must be a positive integer.")
@@ -23,5 +27,11 @@ public class AssociatePromotionRequest {
 
     public AssociatePromotionRequest(Integer promotionId) {
         this.promotionId = promotionId;
+    }
+
+    @JsonSetter(value = "userId", nulls = Nulls.SET)
+    @Schema(hidden = true)
+    private void recordUserIdField(Object ignored) {
+        userIdSupplied = true;
     }
 }

@@ -50,6 +50,7 @@ class CouponControllerTest {
 
     @BeforeEach
     void setUp() {
+        authProperties.setEnabled(true);
         authProperties.setToken("coupon-controller-test");
         mockMvc = MockMvcBuilders.standaloneSetup(new CouponController(associatePromotionService, couponQrService))
                 .addFilters(new SimulatedAuthFilter(authProperties))

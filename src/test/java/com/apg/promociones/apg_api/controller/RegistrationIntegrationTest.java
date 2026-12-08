@@ -96,15 +96,28 @@ class RegistrationIntegrationTest {
         String body = loginResult.getResponse().getContentAsString();
         String jwtToken = body.split("\"token\":\"")[1].split("\"")[0];
 
-        mvc.perform(get("/api/promociones/activas")
+        mvc.perform(get("/api/users/me")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtToken))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value(email));
 
         String tamperedJwt = jwtToken.substring(0, jwtToken.length() - 4) + "XXXX";
-        mvc.perform(get("/api/promociones/activas")
+        mvc.perform(get("/api/users/me")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + tamperedJwt))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.status").value(401));
+    }
+
+    @Test
+    void openApiDocumentsPublicReadsAndJwtDerivedCouponClaims() throws Exception {
+        mvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.security[0].bearerAuth").isArray())
+                .andExpect(jsonPath("$.paths['/api/promociones/activas'].get.security").isEmpty())
+                .andExpect(jsonPath("$.paths['/api/restaurantes/{restaurantId}'].get.security").isEmpty())
+                .andExpect(jsonPath("$.components.schemas.AssociatePromotionRequest.properties.promotionId").exists())
+                .andExpect(jsonPath("$.components.schemas.AssociatePromotionRequest.properties.userId").doesNotExist())
+                .andExpect(jsonPath("$.components.schemas.AssociatePromotionRequest.properties.userIdSupplied").doesNotExist());
     }
 
     @Test

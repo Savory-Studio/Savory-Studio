@@ -38,6 +38,7 @@ class RestaurantControllerTest {
 
     @BeforeEach
     void setUp() {
+        authProperties.setEnabled(true);
         authProperties.setToken("restaurant-test-token");
         mockMvc = MockMvcBuilders.standaloneSetup(new RestaurantController(restaurantService))
                 .addFilters(new SimulatedAuthFilter(authProperties))

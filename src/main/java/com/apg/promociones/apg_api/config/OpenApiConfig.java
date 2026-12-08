@@ -22,9 +22,8 @@ public class OpenApiConfig {
                         .description("REST API for restaurant promotion publishing, active catalog queries, "
                                 + "customer coupon claiming, and QR/UUID coupon redemption.\n\n"
                                 + "**Authentication & Route Protection (JWT Bearer):**\n"
-                                + "- **Public routes:** `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/promociones/activas`, and `GET /api/restaurantes/{restaurantId}` do not require a token.\n"
-                                + "- **Protected routes:** `/api/users/**`, `GET /api/restaurantes/mios`, `POST /api/restaurantes`, `PATCH /api/restaurantes/**`, `/api/restaurants/**`, `POST /api/promociones`, `/api/coupons/**`, `/api/cupones/**`, and `/api/canjes/**` "
-                                + "require `Authorization: Bearer <token>`.\n"
+                                + "- **Public operations:** Registration, login, password recovery, `GET /api/promociones/activas`, and `GET /api/restaurantes/{restaurantId}`.\n"
+                                + "- Other API operations require `Authorization: Bearer <token>`.\n"
                                 + "- Authenticate via `POST /api/auth/login` to obtain a signed HS256 JWT token, then click **Authorize** and paste the token."))
                 .addSecurityItem(new SecurityRequirement()
                         .addList(BEARER_AUTH_SCHEME))
