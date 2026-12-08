@@ -2,6 +2,8 @@ package com.apg.promociones.apg_api.service;
 
 import com.apg.promociones.apg_api.dto.ActivePromotionResponse;
 import com.apg.promociones.apg_api.dto.PromocionRequest;
+import com.apg.promociones.apg_api.dto.PromotionDetailResponse;
+import com.apg.promociones.apg_api.exception.ResourceNotFoundException;
 import com.apg.promociones.apg_api.dto.PromocionResponse;
 import com.apg.promociones.apg_api.exception.PromocionExceptions.PromocionDuplicadaException;
 import com.apg.promociones.apg_api.exception.UnauthorizedException;
@@ -270,6 +272,53 @@ class PromocionServiceTest {
                 principal.getAuthorities()
         );
         SecurityContextHolder.getContext().setAuthentication(auth);
+    }
+
+    // =========================================================================
+    // getPromotionDetail — APG-80
+    // =========================================================================
+
+    @Test
+    void getPromotionDetailReturnsDetailAndIncrementsView() {
+        Restaurant restaurant = Restaurant.builder().id(1).name("Savory Grill").build();
+        Discount discount = Discount.builder()
+                .id(5).restaurant(restaurant).name("Lunch 20% off")
+                .applicableProducts("Menu").type(DiscountType.PERCENTAGE)
+                .amount(new BigDecimal("20.00")).status(DiscountStatus.Active)
+                .viewAmount(10).maxUses(100).build();
+
+        when(discountRepository.findById(5)).thenReturn(Optional.of(discount));
+        when(discountRepository.incrementViewCount(5)).thenReturn(1);
+
+        PromotionDetailResponse result = promocionService.getPromotionDetail(5);
+
+        assertEquals(5, result.getDiscountId());
+        assertEquals("Savory Grill", result.getRestaurantName());
+        assertEquals("Lunch 20% off", result.getName());
+        assertEquals("PERCENTAGE", result.getType());
+        verify(discountRepository).incrementViewCount(5);
+    }
+
+    @Test
+    void getPromotionDetailThrows404ForNonExistentPromotion() {
+        when(discountRepository.findById(999)).thenReturn(Optional.empty());
+
+        ResourceNotFoundException ex = assertThrows(
+                ResourceNotFoundException.class,
+                () -> promocionService.getPromotionDetail(999));
+
+        assertEquals("Promoción no encontrada.", ex.getMessage());
+        verify(discountRepository, never()).incrementViewCount(any());
+    }
+
+    @Test
+    void getPromotionDetailDoesNotIncrementViewOn404() {
+        when(discountRepository.findById(999)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class,
+                () -> promocionService.getPromotionDetail(999));
+
+        verify(discountRepository, never()).incrementViewCount(any());
     }
 
     private static PromocionRequest validPercentageRequest(int restaurantId) {
