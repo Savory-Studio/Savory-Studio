@@ -3,6 +3,7 @@ package com.apg.promociones.apg_api.controller;
 import com.apg.promociones.apg_api.dto.ActivePromotionResponse;
 import com.apg.promociones.apg_api.dto.PromocionRequest;
 import com.apg.promociones.apg_api.dto.PromocionResponse;
+import com.apg.promociones.apg_api.dto.PromotionDetailResponse;
 import com.apg.promociones.apg_api.dto.PromotionMetricsResponse;
 import com.apg.promociones.apg_api.exception.BadRequestException;
 import com.apg.promociones.apg_api.exception.GlobalExceptionHandler;
@@ -10,7 +11,6 @@ import com.apg.promociones.apg_api.exception.ResourceNotFoundException;
 import com.apg.promociones.apg_api.exception.UnauthorizedException;
 import com.apg.promociones.apg_api.service.PromocionService;
 import com.apg.promociones.apg_api.service.PromotionMetricsService;
-import org.springframework.security.access.AccessDeniedException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -23,6 +23,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
@@ -33,6 +34,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -221,6 +223,52 @@ class PromocionControllerTest {
         assertEquals(1, captor.getValue().getMaxUseAmountPerUser());
         assertEquals(LocalDateTime.of(2026, 10, 30, 12, 0), captor.getValue().getStartTimestamp());
         assertEquals(LocalDateTime.of(2026, 10, 30, 13, 0), captor.getValue().getEndTimestamp());
+    }
+
+    // =========================================================================
+    // GET /api/promociones/{discountId} — Promotion detail (APG-80)
+    // =========================================================================
+
+    @Test
+    void detailReturns200WithPromotionData() throws Exception {
+        PromotionDetailResponse detail = PromotionDetailResponse.builder()
+                .discountId(5).restaurantId(1).restaurantName("Savory Grill")
+                .name("Lunch 20% off").type("PERCENTAGE")
+                .amount(new BigDecimal("20.00")).status("Active").build();
+
+        when(promocionService.getPromotionDetail(5)).thenReturn(detail);
+
+        mockMvc.perform(get("/api/promociones/5").accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.discountId").value(5))
+                .andExpect(jsonPath("$.restaurantName").value("Savory Grill"))
+                .andExpect(jsonPath("$.name").value("Lunch 20% off"))
+                .andExpect(jsonPath("$.type").value("PERCENTAGE"));
+
+        verify(promocionService).getPromotionDetail(5);
+    }
+
+    @Test
+    void detailReturns404WhenPromotionDoesNotExist() throws Exception {
+        when(promocionService.getPromotionDetail(999))
+                .thenThrow(new ResourceNotFoundException("Promoción no encontrada."));
+
+        mockMvc.perform(get("/api/promociones/999").accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
+
+        verify(promocionService).getPromotionDetail(999);
+    }
+
+    @Test
+    void detailDoesNotConflictWithActivasRoute() throws Exception {
+        when(promocionService.getActivePromotions()).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/promociones/activas").accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk());
+
+        verify(promocionService).getActivePromotions();
+        verify(promocionService, never()).getPromotionDetail(any());
     }
 
     @Test

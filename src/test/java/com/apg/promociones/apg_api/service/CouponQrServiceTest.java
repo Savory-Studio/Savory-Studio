@@ -62,7 +62,56 @@ class CouponQrServiceTest {
                 .build();
     }
 
+    // FLUJOS CANÓNICOS POR COUPON_HASH (APG-81)
+
     @Test
+    void generatesScannablePngByCouponHashForOwner() throws Exception {
+        when(couponRepository.findByCouponHash(COUPON_HASH)).thenReturn(Optional.of(coupon));
+
+        byte[] pngBytes = couponQrService.generateCouponQrPng(COUPON_HASH, 10);
+
+        assertNotNull(pngBytes);
+        byte[] header = new byte[PNG_SIGNATURE.length];
+        System.arraycopy(pngBytes, 0, header, 0, PNG_SIGNATURE.length);
+        assertArrayEquals(PNG_SIGNATURE, header);
+
+        String decodedPayload = decodeQrFromPng(pngBytes);
+        assertEquals(COUPON_HASH, decodedPayload);
+        assertFalse(decodedPayload.contains("carlos"));
+        assertFalse(decodedPayload.contains("15"));
+    }
+
+    @Test
+    void throwsBadRequestWhenCouponHashIsNullBlankOrNotUuid() {
+        assertThrows(BadRequestException.class, () -> couponQrService.generateCouponQrPng((String) null, 10));
+        assertThrows(BadRequestException.class, () -> couponQrService.generateCouponQrPng("   ", 10));
+        assertThrows(BadRequestException.class, () -> couponQrService.generateCouponQrPng("not-a-valid-uuid", 10));
+        verifyNoInteractions(couponRepository);
+    }
+
+    @Test
+    void throwsNotFoundWhenCouponHashDoesNotExist() {
+        String missingHash = "00000000-0000-4000-8000-000000000000";
+        when(couponRepository.findByCouponHash(missingHash)).thenReturn(Optional.empty());
+
+        ResourceNotFoundException ex = assertThrows(
+                ResourceNotFoundException.class,
+                () -> couponQrService.generateCouponQrPng(missingHash, 10));
+
+        assertEquals("Coupon not found.", ex.getMessage());
+    }
+
+    @Test
+    void throwsAccessDeniedWhenCouponByHashBelongsToAnotherUser() {
+        when(couponRepository.findByCouponHash(COUPON_HASH)).thenReturn(Optional.of(coupon));
+
+        assertThrows(AccessDeniedException.class, () -> couponQrService.generateCouponQrPng(COUPON_HASH, 99));
+    }
+
+    // FLUJOS LEGACY POR COUPON_ID
+
+    @Test
+    @SuppressWarnings("deprecation")
     void generatesScannablePngContainingOnlyPersistedCouponHashForOwner() throws Exception {
         when(couponRepository.findById(15)).thenReturn(Optional.of(coupon));
 
@@ -80,14 +129,16 @@ class CouponQrServiceTest {
     }
 
     @Test
+    @SuppressWarnings("deprecation")
     void throwsBadRequestWhenCouponIdIsNullOrNonPositive() {
-        assertThrows(BadRequestException.class, () -> couponQrService.generateCouponQrPng(null, 10));
+        assertThrows(BadRequestException.class, () -> couponQrService.generateCouponQrPng((Integer) null, 10));
         assertThrows(BadRequestException.class, () -> couponQrService.generateCouponQrPng(0, 10));
         assertThrows(BadRequestException.class, () -> couponQrService.generateCouponQrPng(-5, 10));
         verifyNoInteractions(couponRepository);
     }
 
     @Test
+    @SuppressWarnings("deprecation")
     void throwsNotFoundWhenCouponDoesNotExist() {
         when(couponRepository.findById(999)).thenReturn(Optional.empty());
 
@@ -99,6 +150,7 @@ class CouponQrServiceTest {
     }
 
     @Test
+    @SuppressWarnings("deprecation")
     void throwsAccessDeniedWhenCouponBelongsToAnotherUser() {
         when(couponRepository.findById(15)).thenReturn(Optional.of(coupon));
 

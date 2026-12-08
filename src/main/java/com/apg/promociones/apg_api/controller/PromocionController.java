@@ -5,6 +5,7 @@ import com.apg.promociones.apg_api.dto.ActivePromotionResponse;
 import com.apg.promociones.apg_api.dto.ErrorResponse;
 import com.apg.promociones.apg_api.dto.PromocionRequest;
 import com.apg.promociones.apg_api.dto.PromocionResponse;
+import com.apg.promociones.apg_api.dto.PromotionDetailResponse;
 import com.apg.promociones.apg_api.service.PromocionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
@@ -63,6 +64,27 @@ public class PromocionController {
         })
         public PromocionResponse create(@Valid @RequestBody PromocionRequest request) {
                 return promocionService.create(request);
+        }
+
+        @GetMapping("/{discountId}")
+        @ResponseStatus(HttpStatus.OK)
+        @Operation(
+                summary = "Get promotion detail",
+                description = "Returns the full detail of a promotion for an authenticated client. "
+                        + "Each successful 200 response increments the promotion's view counter exactly once (APG-46)."
+        )
+        @ApiResponses({
+                @ApiResponse(responseCode = "200", description = "Promotion detail retrieved and view recorded",
+                        content = @Content(schema = @Schema(implementation = PromotionDetailResponse.class))),
+                @ApiResponse(responseCode = "401", description = "Missing, invalid, or expired Bearer token",
+                        content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+                @ApiResponse(responseCode = "404", description = "Promotion not found",
+                        content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+        })
+        public PromotionDetailResponse getPromotionDetail(
+                @Parameter(description = "ID of the promotion", example = "1", required = true)
+                @PathVariable Integer discountId) {
+                return promocionService.getPromotionDetail(discountId);
         }
 
         private final PromotionMetricsService promotionMetricsService;

@@ -3,6 +3,7 @@ package com.apg.promociones.apg_api.service;
 import com.apg.promociones.apg_api.dto.ActivePromotionResponse;
 import com.apg.promociones.apg_api.dto.PromocionRequest;
 import com.apg.promociones.apg_api.dto.PromocionResponse;
+import com.apg.promociones.apg_api.dto.PromotionDetailResponse;
 import com.apg.promociones.apg_api.exception.BadRequestException;
 import com.apg.promociones.apg_api.exception.PromocionExceptions.PromocionDuplicadaException;
 import com.apg.promociones.apg_api.exception.ResourceNotFoundException;
@@ -56,6 +57,34 @@ public class PromocionService {
     }
 
     @Transactional
+    public PromotionDetailResponse getPromotionDetail(Integer discountId) {
+        Discount discount = discountRepository.findById(discountId)
+                .orElseThrow(() -> new ResourceNotFoundException("Promoción no encontrada."));
+
+        discountRepository.incrementViewCount(discountId);
+
+        Restaurant restaurant = discount.getRestaurant();
+        return PromotionDetailResponse.builder()
+                .discountId(discount.getId())
+                .restaurantId(restaurant != null ? restaurant.getId() : null)
+                .restaurantName(restaurant != null ? restaurant.getName() : null)
+                .name(discount.getName())
+                .applicableProducts(discount.getApplicableProducts())
+                .type(discount.getType() != null ? discount.getType().name() : null)
+                .amount(discount.getAmount())
+                .customerTakesAmount(discount.getCustomerTakesAmount())
+                .customerPaysAmount(discount.getCustomerPaysAmount())
+                .status(discount.getStatus() != null ? discount.getStatus().name() : null)
+                .startTimestamp(discount.getStartTimestamp())
+                .endTimestamp(discount.getEndTimestamp())
+                .maxUses(discount.getMaxUses())
+                .maxUseAmountPerUser(discount.getMaxUseAmountPerUser())
+                .imageUrl(discount.getImageUrl())
+                .additionalUseConditions(discount.getAdditionalUseConditions())
+                .build();
+    }
+
+    @Transactional
     public PromocionResponse create(PromocionRequest request) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         Integer authUserId = SecurityUtils.getCurrentUserId().orElse(null);
@@ -63,7 +92,9 @@ public class PromocionService {
             throw new UnauthorizedException("Could not identify the authenticated user.");
         }
 
-        Restaurant restaurant = restaurantRepository.findById(request.getRestaurantId())
+        // APG-83: lock the restaurant row so duplicate checks and inserts for the same restaurant
+        // are serialized without blocking publications for other restaurants.
+        Restaurant restaurant = restaurantRepository.findByIdForUpdate(request.getRestaurantId())
                 .orElseThrow(() -> new ResourceNotFoundException("Restaurante no encontrado."));
 
         // REST-05: allow the restaurant owner or an authorized employee in restaurant_staff
@@ -79,8 +110,9 @@ public class PromocionService {
         }
 
         // Validación de duplicados (mismo restaurante + mismo nombre activo)
+        String normalizedName = request.getName().trim();
         if (discountRepository.existsActiveByRestaurantAndName(
-                restaurant.getId(), request.getName().trim(), DiscountStatus.Active.name())) {
+                restaurant.getId(), normalizedName, DiscountStatus.Active.name())) {
             throw new PromocionDuplicadaException(
                     "Ya existe una promoción activa con ese nombre para este restaurante.");
         }
@@ -153,7 +185,7 @@ public class PromocionService {
         Discount discount = Discount.builder()
                 .restaurant(restaurant)
                 .viewAmount(0)
-                .name(request.getName())
+                .name(normalizedName)
                 .status(DiscountStatus.Active)
                 .applicableProducts(request.getApplicableProducts())
                 .type(type)
@@ -171,7 +203,7 @@ public class PromocionService {
         } else {
             discount.setAmount(request.getAmount());
         }
-        discountRepository.save(discount);
+        discountRepository.saveAndFlush(discount);
 
         return PromocionResponse.builder()
                 .discountId(discount.getId())
