@@ -1,6 +1,5 @@
 package com.apg.promociones.apg_api.controller;
 
-import com.apg.promociones.apg_api.config.OpenApiConfig;
 import com.apg.promociones.apg_api.dto.CreateRestaurantRequest;
 import com.apg.promociones.apg_api.dto.CreateRestaurantResponse;
 import com.apg.promociones.apg_api.dto.ErrorResponse;
@@ -17,7 +16,6 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -36,8 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/restaurantes")
 @RequiredArgsConstructor
-@Tag(name = "Restaurants", description = "Restaurant management endpoints (requires JWT Bearer token)")
-@SecurityRequirement(name = OpenApiConfig.BEARER_AUTH_SCHEME)
+@Tag(name = "Restaurants", description = "Public restaurant details and authenticated management endpoints")
 public class RestaurantController {
 
     private final RestaurantService restaurantService;

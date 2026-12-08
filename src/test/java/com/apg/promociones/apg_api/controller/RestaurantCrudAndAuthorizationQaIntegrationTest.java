@@ -215,13 +215,8 @@ class RestaurantCrudAndAuthorizationQaIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(0)));
 
-        // GET /api/restaurantes/{id} (200, 400, 401, 404)
+        // Public restaurant detail (200, 400, 404)
         mvc.perform(get("/api/restaurantes/" + restaurant1Id))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.status").value(401));
-
-        mvc.perform(get("/api/restaurantes/" + restaurant1Id)
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerA.token()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.restaurantId").value(restaurant1Id))
                 .andExpect(jsonPath("$.name").value("La Parrilla de OwnerA"))
@@ -229,18 +224,15 @@ class RestaurantCrudAndAuthorizationQaIntegrationTest {
                 .andExpect(jsonPath("$.description").value("Asados al carbón"))
                 .andExpect(jsonPath("$.fullAddress").value("Calle 45 #12-30"));
 
-        mvc.perform(get("/api/restaurantes/0")
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerA.token()))
+        mvc.perform(get("/api/restaurantes/0"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400));
 
-        mvc.perform(get("/api/restaurantes/abc")
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerA.token()))
+        mvc.perform(get("/api/restaurantes/abc"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400));
 
-        mvc.perform(get("/api/restaurantes/999999")
-                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + ownerA.token()))
+        mvc.perform(get("/api/restaurantes/999999"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
 
@@ -504,12 +496,12 @@ class RestaurantCrudAndAuthorizationQaIntegrationTest {
 
         // ownerB, staffA (of restaurantA), and outsider MUST all receive 403 on restaurantA management endpoints
         for (Actor unauthorizedCaller : List.of(ownerB, staffA, outsider)) {
-            assertAllManagementRoutesForbidden(unauthorizedCaller.token(), restaurantAId, staffA.userId(), outsider.email());
+            assertPublicDetailAndForbiddenManagement(unauthorizedCaller.token(), restaurantAId, staffA.userId(), outsider.email());
         }
 
         // ownerA and staffA MUST receive 403 on restaurantB management endpoints
         for (Actor unauthorizedCaller : List.of(ownerA, staffA)) {
-            assertAllManagementRoutesForbidden(unauthorizedCaller.token(), restaurantBId, ownerB.userId(), outsider.email());
+            assertPublicDetailAndForbiddenManagement(unauthorizedCaller.token(), restaurantBId, ownerB.userId(), outsider.email());
         }
 
         // SQL non-modification verification on restaurants & restaurant_staff
@@ -670,15 +662,15 @@ class RestaurantCrudAndAuthorizationQaIntegrationTest {
 
     // ---------------------------------------------------------------- helpers
 
-    private void assertAllManagementRoutesForbidden(
+    private void assertPublicDetailAndForbiddenManagement(
             String callerToken,
             int targetRestaurantId,
             int targetStaffUserId,
             String candidateEmail) throws Exception {
         mvc.perform(get("/api/restaurantes/" + targetRestaurantId)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + callerToken))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.status").value(403));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.restaurantId").value(targetRestaurantId));
 
         mvc.perform(patch("/api/restaurantes/" + targetRestaurantId)
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + callerToken)

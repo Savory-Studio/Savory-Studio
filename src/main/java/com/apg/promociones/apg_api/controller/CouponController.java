@@ -172,7 +172,7 @@ public class CouponController {
                 .orElseThrow(() -> new UnauthorizedException(
                         "The Bearer token is missing. Send Authorization: Bearer <token>."));
 
-        if (request.getUserId() != null) {
+        if (request.isUserIdSupplied()) {
             throw new BadRequestException(
                     "El campo userId no debe enviarse en el cuerpo de la petición; el usuario se identifica mediante el token JWT.");
         }

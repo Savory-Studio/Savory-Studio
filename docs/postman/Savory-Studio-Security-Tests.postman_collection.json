@@ -9,6 +9,8 @@
 		{ "key": "token", "value": "" },
 		{ "key": "userId", "value": "" },
 		{ "key": "userEmail", "value": "" },
+		{ "key": "activePromotionId", "value": "2" },
+		{ "key": "foreignRestaurantId", "value": "1" },
 		{ "key": "testEmail", "value": "postman.test.{{$timestamp}}@example.com" }
 	],
 	"item": [
@@ -63,7 +65,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/register" },
+						"url": "{{baseUrl}}/api/auth/register",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"firstName\": \"Postman\",\n  \"secondName\": \"QA\",\n  \"lastName\": \"Tester\",\n  \"birthday\": \"1995-05-15\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"SecureP@ss123\"\n}"
@@ -90,7 +92,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/register" },
+						"url": "{{baseUrl}}/api/auth/register",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"lastName\": \"Tester\",\n  \"birthday\": \"1995-05-15\",\n  \"email\": \"missing.fields@example.com\",\n  \"password\": \"SecureP@ss123\"\n}"
@@ -116,7 +118,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/register" },
+						"url": "{{baseUrl}}/api/auth/register",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"firstName\": \"Bad\",\n  \"lastName\": \"Email\",\n  \"birthday\": \"1995-05-15\",\n  \"email\": \"esto-no-es-email\",\n  \"password\": \"SecureP@ss123\"\n}"
@@ -142,7 +144,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/register" },
+						"url": "{{baseUrl}}/api/auth/register",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"firstName\": \"Short\",\n  \"lastName\": \"Pass\",\n  \"birthday\": \"1995-05-15\",\n  \"email\": \"short.pass@example.com\",\n  \"password\": \"abc\"\n}"
@@ -168,7 +170,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/register" },
+						"url": "{{baseUrl}}/api/auth/register",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"firstName\": \"No\",\n  \"lastName\": \"Birthday\",\n  \"email\": \"no.birthday@example.com\",\n  \"password\": \"SecureP@ss123\"\n}"
@@ -194,7 +196,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/register" },
+						"url": "{{baseUrl}}/api/auth/register",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"firstName\": \"Duplicado\",\n  \"lastName\": \"Tester\",\n  \"birthday\": \"1995-05-15\",\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"SecureP@ss123\"\n}"
@@ -248,7 +250,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/login" },
+						"url": "{{baseUrl}}/api/auth/login",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"SecureP@ss123\"\n}"
@@ -270,7 +272,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/login" },
+						"url": "{{baseUrl}}/api/auth/login",
 						"body": {
 							"mode": "raw",
 							"raw": "{}"
@@ -297,7 +299,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/login" },
+						"url": "{{baseUrl}}/api/auth/login",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"email\": \"{{testEmail}}\",\n  \"password\": \"ContraseñaIncorrecta999\"\n}"
@@ -323,7 +325,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/login" },
+						"url": "{{baseUrl}}/api/auth/login",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"email\": \"noexiste.jamas@example.com\",\n  \"password\": \"SecureP@ss123\"\n}"
@@ -333,7 +335,7 @@
 			]
 		},
 		{
-			"name": "3 – Acceso protegido (Token)",
+			"name": "3 – Autenticación y lecturas públicas",
 			"item": [
 				{
 					"name": "3.1  Sin token → 401",
@@ -354,7 +356,7 @@
 					"request": {
 						"method": "GET",
 						"header": [],
-						"url": { "raw": "{{baseUrl}}/api/promociones/activas" }
+						"url": "{{baseUrl}}/api/users/me"
 					}
 				},
 				{
@@ -377,7 +379,7 @@
 								"value": "Bearer eyJhbGciOiJIUzI1NiJ9.MANIPULATED.invalid-signature"
 							}
 						],
-						"url": { "raw": "{{baseUrl}}/api/promociones/activas" }
+						"url": "{{baseUrl}}/api/users/me"
 					}
 				},
 				{
@@ -411,19 +413,19 @@
 								"value": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIiwiZXhwIjoxNTc3ODM2ODAwfQ.fake-expired-signature"
 							}
 						],
-						"url": { "raw": "{{baseUrl}}/api/promociones/activas" }
+						"url": "{{baseUrl}}/api/users/me"
 					}
 				},
 				{
-					"name": "3.4  Token válido → 200 (GET /activas)",
+					"name": "3.4  Token válido → 200 (GET /api/users/me)",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
 									"pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
-									"pm.test('Respuesta es un array', () => {",
-									"    pm.expect(pm.response.json()).to.be.an('array');",
+									"pm.test('El perfil corresponde al usuario del JWT', () => {",
+									"    pm.expect(pm.response.json().userId).to.eql(Number(pm.collectionVariables.get('userId')));",
 									"});"
 								]
 							}
@@ -437,7 +439,7 @@
 								"value": "Bearer {{token}}"
 							}
 						],
-						"url": { "raw": "{{baseUrl}}/api/promociones/activas" }
+						"url": "{{baseUrl}}/api/users/me"
 					}
 				},
 				{
@@ -460,14 +462,32 @@
 								"value": "{{token}}"
 							}
 						],
-						"url": { "raw": "{{baseUrl}}/api/promociones/activas" }
+						"url": "{{baseUrl}}/api/users/me"
+					}
+				},
+				{
+					"name": "3.6  Catálogo público sin token → 200",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+									"pm.test('Respuesta es un array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"url": "{{baseUrl}}/api/promociones/activas"
 					}
 				}
 			]
 		},
 		{
-			"name": "4 – Autorización contextual (403)",
-			"description": "Estas pruebas requieren que `token` y `userId` estén seteados (ejecutar Login válido primero).",
+			"name": "4 – Autorización contextual y reclamación",
+			"description": "Ejecutar el registro y login de prueba primero. Cargar db/seed/test_data.sql en una base de pruebas para que activePromotionId y foreignRestaurantId apunten a registros existentes.",
 			"item": [
 				{
 					"name": "4.1  Cupones propios → 200",
@@ -489,7 +509,7 @@
 						"header": [
 							{ "key": "Authorization", "value": "Bearer {{token}}" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/coupons/usuario/{{userId}}" }
+						"url": "{{baseUrl}}/api/coupons/usuario/{{userId}}"
 					}
 				},
 				{
@@ -537,25 +557,19 @@
 						"header": [
 							{ "key": "Authorization", "value": "Bearer {{token}}" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/cupones/usuario/999999" }
+						"url": "{{baseUrl}}/api/cupones/usuario/999999"
 					}
 				},
 				{
-					"name": "4.4  Asociar promoción para SÍ MISMO → 201 ó 404/409",
+					"name": "4.4  Reclamar promoción con identidad del JWT → 201",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
-									"// 201 si la promoción existe y está activa,",
-									"// 404 si no existe la promoción,",
-									"// 409 si ya fue reclamada o está inactiva.",
-									"// Lo importante es que NO sea 403.",
-									"pm.test('NO es 403 (autorización OK)', () => {",
-									"    pm.expect(pm.response.code).to.not.eql(403);",
-									"});",
-									"pm.test('Status es 201, 404 o 409', () => {",
-									"    pm.expect([201, 404, 409]).to.include(pm.response.code);",
+									"pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+									"pm.test('El cupón pertenece al usuario del JWT', () => {",
+									"    pm.expect(pm.response.json().userId).to.eql(Number(pm.collectionVariables.get('userId')));",
 									"});"
 								]
 							}
@@ -567,24 +581,23 @@
 							{ "key": "Authorization", "value": "Bearer {{token}}" },
 							{ "key": "Content-Type", "value": "application/json" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/coupons" },
+						"url": "{{baseUrl}}/api/coupons",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"userId\": {{userId}},\n  \"promotionId\": 1\n}"
+							"raw": "{\n  \"promotionId\": {{activePromotionId}}\n}"
 						}
 					}
 				},
 				{
-					"name": "4.5  Asociar promoción para OTRO usuario → 403",
+					"name": "4.5  Reclamación con userId en el cuerpo → 400",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test('Status 403 Forbidden', () => pm.response.to.have.status(403));",
-									"pm.test('Mensaje indica no puede asociar a otro', () => {",
-									"    const text = JSON.stringify(pm.response.json()).toLowerCase();",
-									"    pm.expect(text).to.satisfy(t => t.includes('denegado') || t.includes('denied') || t.includes('otro'));",
+									"pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+									"pm.test('Mensaje de validación del campo userId', () => {",
+									"    pm.expect(pm.response.json().message).to.include('El campo userId no debe enviarse');",
 									"});"
 								]
 							}
@@ -596,10 +609,10 @@
 							{ "key": "Authorization", "value": "Bearer {{token}}" },
 							{ "key": "Content-Type", "value": "application/json" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/coupons" },
+						"url": "{{baseUrl}}/api/coupons",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"userId\": 999999,\n  \"promotionId\": 1\n}"
+							"raw": "{\n  \"userId\": 999999,\n  \"promotionId\": {{activePromotionId}}\n}"
 						}
 					}
 				},
@@ -625,10 +638,10 @@
 							{ "key": "Authorization", "value": "Bearer {{token}}" },
 							{ "key": "Content-Type", "value": "application/json" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/promociones" },
+						"url": "{{baseUrl}}/api/promociones",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"restaurantId\": 999999,\n  \"name\": \"Promo de prueba 403\",\n  \"applicableProducts\": \"Todos\",\n  \"type\": \"PERCENTAGE\",\n  \"amount\": 10.00,\n  \"endTimestamp\": \"2027-12-31T23:59:00\",\n  \"maxUses\": 50\n}"
+							"raw": "{\n  \"restaurantId\": {{foreignRestaurantId}},\n  \"name\": \"Promo de prueba 403\",\n  \"applicableProducts\": \"Todos\",\n  \"type\": \"PERCENTAGE\",\n  \"amount\": 10.00,\n  \"maxUses\": 50\n}"
 						}
 					}
 				},
@@ -656,7 +669,7 @@
 							{ "key": "Authorization", "value": "Bearer {{token}}" },
 							{ "key": "Content-Type", "value": "application/json" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/canjes" },
+						"url": "{{baseUrl}}/api/canjes",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"couponId\": 1\n}"
@@ -684,7 +697,7 @@
 							{ "key": "Authorization", "value": "Bearer {{token}}" },
 							{ "key": "Content-Type", "value": "application/json" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/canjes" },
+						"url": "{{baseUrl}}/api/canjes",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"couponHash\": \"a3f1b2c4-d5e6-7890-abcd-ef1234567890\"\n}"
@@ -717,7 +730,7 @@
 						"header": [
 							{ "key": "X-User-Id", "value": "1" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/promociones/activas" }
+						"url": "{{baseUrl}}/api/users/me"
 					}
 				},
 				{
@@ -742,7 +755,7 @@
 							{ "key": "Authorization", "value": "Bearer {{token}}" },
 							{ "key": "X-User-Id", "value": "999999" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/coupons/usuario/999999" }
+						"url": "{{baseUrl}}/api/coupons/usuario/999999"
 					}
 				},
 				{
@@ -768,7 +781,7 @@
 							{ "key": "Authorization", "value": "Bearer {{token}}" },
 							{ "key": "X-User-Id", "value": "999999" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/coupons/usuario/{{userId}}" }
+						"url": "{{baseUrl}}/api/coupons/usuario/{{userId}}"
 					}
 				}
 			]
@@ -812,7 +825,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/register" },
+						"url": "{{baseUrl}}/api/auth/register",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"firstName\": \"Hash\",\n  \"lastName\": \"Check\",\n  \"birthday\": \"1990-01-01\",\n  \"email\": \"{{hashCheckEmail}}\",\n  \"password\": \"SecureP@ss123\"\n}"
@@ -844,7 +857,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/login" },
+						"url": "{{baseUrl}}/api/auth/login",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"email\": \"{{hashCheckEmail}}\",\n  \"password\": \"SecureP@ss123\"\n}"

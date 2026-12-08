@@ -1,6 +1,5 @@
 package com.apg.promociones.apg_api.controller;
 
-import com.apg.promociones.apg_api.config.OpenApiConfig;
 import com.apg.promociones.apg_api.dto.ActivePromotionResponse;
 import com.apg.promociones.apg_api.dto.ErrorResponse;
 import com.apg.promociones.apg_api.dto.PromocionRequest;
@@ -13,7 +12,6 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
-import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -35,8 +33,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/promociones")
 @RequiredArgsConstructor
-@Tag(name = "Promociones", description = "Promotion publishing and active catalog endpoints (requires JWT Bearer token)")
-@SecurityRequirement(name = OpenApiConfig.BEARER_AUTH_SCHEME)
+@Tag(name = "Promociones", description = "Public promotion catalog and authenticated promotion operations")
 public class PromocionController {
 
         private final PromocionService promocionService;

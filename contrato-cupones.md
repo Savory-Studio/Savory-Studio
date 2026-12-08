@@ -55,7 +55,7 @@ Retrieves all coupons (`UNUSED` and `USED`) claimed by the specified customer, r
 
 Allows an authenticated customer to claim an active promotion, creating an `UNUSED` coupon linked to their profile. The claiming customer is identified **exclusively** from the authenticated JWT session (`SecurityContext`), preventing identity spoofing. A unique UUID v4 hash (`coupon_hash`) is generated for each coupon via `CouponHashGenerator` to enable QR-based redemption at the restaurant and meet Supabase constraints.
 
-> **Compatibility & Security Policy (APG-81 / APG-46):** Sending `userId` in the request body is strictly prohibited and rejected with **HTTP 400 Bad Request** (even if it matches the authenticated JWT user ID). Backward compatibility for body-supplied `userId` is intentionally omitted to comply with APG-46 anti-spoofing rules.
+> **Compatibility & Security Policy (APG-81 / APG-46):** Sending the `userId` field in the request body returns **HTTP 400 Bad Request**, including when its value is null or matches the authenticated JWT user ID.
 
 ### Request Body
 
@@ -127,7 +127,7 @@ Protected — requires `Authorization: Bearer <token>` header containing a valid
 | Test Case | Scenario | Expected | Status |
 |-----------|----------|----------|--------|
 | GC-01 | Valid JWT + `promotionId`, active promotion | 201 Created with `couponHash` and `UNUSED` status | Automated |
-| GC-01b | Valid JWT + `userId` (even matching JWT) + `promotionId` | 400 Bad Request (`userId` prohibited in body per APG-46) | Automated |
+| GC-01b | Valid JWT + `userId` (another user, same user, or null) + `promotionId` | 400 Bad Request (`userId` prohibited in body per APG-46) | Automated |
 | GC-02 | Non-existent `userId` in auth context | 404 Not Found | Automated |
 | GC-03 | Non-existent `promotionId` | 404 Not Found | Automated |
 | GC-04 | Promotion with status `Finished` or `Suspended` | 409 Conflict | Automated |

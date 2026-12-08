@@ -53,7 +53,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/register" },
+						"url": "{{baseUrl}}/api/auth/register",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"firstName\": \"Owner\",\n  \"lastName\": \"Uno\",\n  \"birthday\": \"1990-03-15\",\n  \"email\": \"{{ownerAEmail}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
@@ -78,7 +78,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/login" },
+						"url": "{{baseUrl}}/api/auth/login",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"email\": \"{{ownerAEmail}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
@@ -110,7 +110,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/register" },
+						"url": "{{baseUrl}}/api/auth/register",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"firstName\": \"Owner\",\n  \"lastName\": \"Dos\",\n  \"birthday\": \"1992-07-20\",\n  \"email\": \"{{ownerBEmail}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
@@ -133,7 +133,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/login" },
+						"url": "{{baseUrl}}/api/auth/login",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"email\": \"{{ownerBEmail}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
@@ -165,7 +165,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/register" },
+						"url": "{{baseUrl}}/api/auth/register",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"firstName\": \"Staff\",\n  \"lastName\": \"Uno\",\n  \"birthday\": \"1998-01-12\",\n  \"email\": \"{{staffAEmail}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
@@ -188,7 +188,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/login" },
+						"url": "{{baseUrl}}/api/auth/login",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"email\": \"{{staffAEmail}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
@@ -220,7 +220,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/register" },
+						"url": "{{baseUrl}}/api/auth/register",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"firstName\": \"Cliente\",\n  \"lastName\": \"Externo\",\n  \"birthday\": \"1999-11-05\",\n  \"email\": \"{{outsiderEmail}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
@@ -243,7 +243,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/auth/login" },
+						"url": "{{baseUrl}}/api/auth/login",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"email\": \"{{outsiderEmail}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
@@ -285,7 +285,7 @@
 							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" },
 							{ "key": "X-User-Id", "value": "{{ownerBId}}" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/restaurantes" },
+						"url": "{{baseUrl}}/api/restaurantes",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"name\": \"  La Parrilla QA  \",\n  \"description\": \"Asados al carbón\",\n  \"fullAddress\": \"  Calle 45 #12-30, Bucaramanga  \",\n  \"ownerId\": {{ownerBId}}\n}"
@@ -313,7 +313,7 @@
 							{ "key": "Content-Type", "value": "application/json" },
 							{ "key": "Authorization", "value": "Bearer {{ownerBToken}}" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/restaurantes" },
+						"url": "{{baseUrl}}/api/restaurantes",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"name\": \"Sushi Express QA\",\n  \"description\": \"Cocina japonesa\",\n  \"fullAddress\": \"Carrera 33 #48-15\"\n}"
@@ -339,7 +339,7 @@
 							{ "key": "Content-Type", "value": "application/json" },
 							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/restaurantes" },
+						"url": "{{baseUrl}}/api/restaurantes",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"name\": \"   \",\n  \"fullAddress\": \"Calle 10 #20-30\"\n}"
@@ -362,7 +362,7 @@
 					"request": {
 						"method": "POST",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/restaurantes" },
+						"url": "{{baseUrl}}/api/restaurantes",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"name\": \"Sin Auth\",\n  \"fullAddress\": \"Calle 1\"\n}"
@@ -388,7 +388,7 @@
 							{ "key": "Content-Type", "value": "application/json" },
 							{ "key": "Authorization", "value": "Bearer token.jwt.invalido" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/restaurantes" },
+						"url": "{{baseUrl}}/api/restaurantes",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"name\": \"Token Invalido\",\n  \"fullAddress\": \"Calle 1\"\n}"
@@ -419,7 +419,7 @@
 					"request": {
 						"method": "GET",
 						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/restaurantes/mios" }
+						"url": "{{baseUrl}}/api/restaurantes/mios"
 					}
 				},
 				{
@@ -438,11 +438,11 @@
 					"request": {
 						"method": "GET",
 						"header": [{ "key": "Authorization", "value": "Bearer {{outsiderToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/restaurantes/mios" }
+						"url": "{{baseUrl}}/api/restaurantes/mios"
 					}
 				},
 				{
-					"name": "2.3  OwnerA consulta detalle de Restaurante A → 200",
+					"name": "2.3  Consulta pública de Restaurante A sin JWT → 200",
 					"event": [
 						{
 							"listen": "test",
@@ -458,8 +458,7 @@
 					],
 					"request": {
 						"method": "GET",
-						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/restaurantes/{{restaurantAId}}" }
+						"url": "{{baseUrl}}/api/restaurantes/{{restaurantAId}}"
 					}
 				},
 				{
@@ -478,7 +477,7 @@
 					"request": {
 						"method": "GET",
 						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/restaurantes/0" }
+						"url": "{{baseUrl}}/api/restaurantes/0"
 					}
 				},
 				{
@@ -495,7 +494,7 @@
 					],
 					"request": {
 						"method": "GET",
-						"url": { "raw": "{{baseUrl}}/api/restaurantes/mios" }
+						"url": "{{baseUrl}}/api/restaurantes/mios"
 					}
 				},
 				{
@@ -514,7 +513,7 @@
 					"request": {
 						"method": "GET",
 						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/restaurantes/999999" }
+						"url": "{{baseUrl}}/api/restaurantes/999999"
 					}
 				}
 			]
@@ -544,7 +543,7 @@
 							{ "key": "Content-Type", "value": "application/json" },
 							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/restaurantes/{{restaurantAId}}" },
+						"url": "{{baseUrl}}/api/restaurantes/{{restaurantAId}}",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"name\": \"La Parrilla Gourmet QA\",\n  \"description\": \"Cocina de autor\"\n}"
@@ -570,7 +569,7 @@
 							{ "key": "Content-Type", "value": "application/json" },
 							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/restaurantes/{{restaurantAId}}" },
+						"url": "{{baseUrl}}/api/restaurantes/{{restaurantAId}}",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"name\": \"Hack\",\n  \"ownerId\": {{ownerBId}}\n}"
@@ -595,7 +594,7 @@
 							{ "key": "Content-Type", "value": "application/json" },
 							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/restaurantes/{{restaurantAId}}" },
+						"url": "{{baseUrl}}/api/restaurantes/{{restaurantAId}}",
 						"body": {
 							"mode": "raw",
 							"raw": "{}"
@@ -617,7 +616,7 @@
 					"request": {
 						"method": "PATCH",
 						"header": [{ "key": "Content-Type", "value": "application/json" }],
-						"url": { "raw": "{{baseUrl}}/api/restaurantes/{{restaurantAId}}" },
+						"url": "{{baseUrl}}/api/restaurantes/{{restaurantAId}}",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"name\": \"Sin Auth\"\n}"
@@ -642,7 +641,7 @@
 							{ "key": "Content-Type", "value": "application/json" },
 							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/restaurantes/999999" },
+						"url": "{{baseUrl}}/api/restaurantes/999999",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"name\": \"No Existe\"\n}"
@@ -676,7 +675,7 @@
 							{ "key": "Content-Type", "value": "application/json" },
 							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff" },
+						"url": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"email\": \"{{staffAEmail}}\"\n}"
@@ -704,7 +703,7 @@
 							{ "key": "Content-Type", "value": "application/json" },
 							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff" },
+						"url": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"email\": \"{{staffAEmail}}\"\n}"
@@ -730,7 +729,7 @@
 							{ "key": "Content-Type", "value": "application/json" },
 							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff" },
+						"url": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"email\": \"correo-invalido\"\n}"
@@ -756,7 +755,7 @@
 							{ "key": "Content-Type", "value": "application/json" },
 							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff" },
+						"url": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"email\": \"{{ownerAEmail}}\"\n}"
@@ -782,7 +781,7 @@
 							{ "key": "Content-Type", "value": "application/json" },
 							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff" },
+						"url": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"email\": \"usuario.inexistente@example.com\"\n}"
@@ -803,7 +802,7 @@
 					],
 					"request": {
 						"method": "GET",
-						"url": { "raw": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff" }
+						"url": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff"
 					}
 				},
 				{
@@ -824,7 +823,7 @@
 					"request": {
 						"method": "GET",
 						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff" }
+						"url": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff"
 					}
 				}
 			]
@@ -833,14 +832,14 @@
 			"name": "5 – Aislamiento Entre Restaurantes (403 Forbidden)",
 			"item": [
 				{
-					"name": "5.1  OwnerB consulta detalle de Restaurante A → 403",
+					"name": "5.1  OwnerB consulta el detalle público de Restaurante A → 200",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test('Status 403 Forbidden', () => pm.response.to.have.status(403));",
-									"pm.expect(pm.response.json().status).to.equal(403);"
+									"pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+									"pm.expect(Number(pm.response.json().restaurantId)).to.equal(Number(pm.collectionVariables.get('restaurantAId')));"
 								]
 							}
 						}
@@ -848,7 +847,7 @@
 					"request": {
 						"method": "GET",
 						"header": [{ "key": "Authorization", "value": "Bearer {{ownerBToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/restaurantes/{{restaurantAId}}" }
+						"url": "{{baseUrl}}/api/restaurantes/{{restaurantAId}}"
 					}
 				},
 				{
@@ -870,7 +869,7 @@
 							{ "key": "Content-Type", "value": "application/json" },
 							{ "key": "Authorization", "value": "Bearer {{ownerBToken}}" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/restaurantes/{{restaurantAId}}" },
+						"url": "{{baseUrl}}/api/restaurantes/{{restaurantAId}}",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"name\": \"Secuestro OwnerB\"\n}"
@@ -896,7 +895,7 @@
 							{ "key": "Content-Type", "value": "application/json" },
 							{ "key": "Authorization", "value": "Bearer {{ownerBToken}}" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff" },
+						"url": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"email\": \"{{outsiderEmail}}\"\n}"
@@ -918,7 +917,7 @@
 					"request": {
 						"method": "GET",
 						"header": [{ "key": "Authorization", "value": "Bearer {{ownerBToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff" }
+						"url": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff"
 					}
 				},
 				{
@@ -936,17 +935,18 @@
 					"request": {
 						"method": "DELETE",
 						"header": [{ "key": "Authorization", "value": "Bearer {{ownerBToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff/{{staffAId}}" }
+						"url": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff/{{staffAId}}"
 					}
 				},
 				{
-					"name": "5.6  StaffA intenta consultar detalle administrativo de Restaurante A → 403",
+					"name": "5.6  StaffA consulta el detalle público de Restaurante A → 200",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test('Status 403 Forbidden', () => pm.response.to.have.status(403));"
+									"pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+									"pm.expect(Number(pm.response.json().restaurantId)).to.equal(Number(pm.collectionVariables.get('restaurantAId')));"
 								]
 							}
 						}
@@ -954,7 +954,7 @@
 					"request": {
 						"method": "GET",
 						"header": [{ "key": "Authorization", "value": "Bearer {{staffAToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/restaurantes/{{restaurantAId}}" }
+						"url": "{{baseUrl}}/api/restaurantes/{{restaurantAId}}"
 					}
 				},
 				{
@@ -975,7 +975,7 @@
 							{ "key": "Content-Type", "value": "application/json" },
 							{ "key": "Authorization", "value": "Bearer {{staffAToken}}" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/restaurantes/{{restaurantAId}}" },
+						"url": "{{baseUrl}}/api/restaurantes/{{restaurantAId}}",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"name\": \"Modificacion No Permitida\"\n}"
@@ -997,7 +997,7 @@
 					"request": {
 						"method": "GET",
 						"header": [{ "key": "Authorization", "value": "Bearer {{staffAToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff" }
+						"url": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff"
 					}
 				},
 				{
@@ -1018,7 +1018,7 @@
 							{ "key": "Content-Type", "value": "application/json" },
 							{ "key": "Authorization", "value": "Bearer {{outsiderToken}}" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/restaurantes/{{restaurantBId}}" },
+						"url": "{{baseUrl}}/api/restaurantes/{{restaurantBId}}",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"name\": \"Intento Outsider\"\n}"
@@ -1051,7 +1051,7 @@
 							{ "key": "Content-Type", "value": "application/json" },
 							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/promociones" },
+						"url": "{{baseUrl}}/api/promociones",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"restaurantId\": {{restaurantAId}},\n  \"name\": \"Promo OwnerA QA\",\n  \"applicableProducts\": \"Platos del día\",\n  \"type\": \"PERCENTAGE\",\n  \"amount\": 20.00,\n  \"maxUses\": 100\n}"
@@ -1079,7 +1079,7 @@
 							{ "key": "Content-Type", "value": "application/json" },
 							{ "key": "Authorization", "value": "Bearer {{staffAToken}}" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/promociones" },
+						"url": "{{baseUrl}}/api/promociones",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"restaurantId\": {{restaurantAId}},\n  \"name\": \"Promo StaffA REST-05 QA\",\n  \"applicableProducts\": \"Entradas\",\n  \"type\": \"FIXED_VALUE\",\n  \"amount\": 5000.00,\n  \"maxUses\": 50\n}"
@@ -1105,7 +1105,7 @@
 							{ "key": "Content-Type", "value": "application/json" },
 							{ "key": "Authorization", "value": "Bearer {{staffAToken}}" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/promociones" },
+						"url": "{{baseUrl}}/api/promociones",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"restaurantId\": {{restaurantBId}},\n  \"name\": \"Promo Cruzada No Autorizada\",\n  \"applicableProducts\": \"Sushi\",\n  \"type\": \"PERCENTAGE\",\n  \"amount\": 15.00,\n  \"maxUses\": 25\n}"
@@ -1130,7 +1130,7 @@
 							{ "key": "Content-Type", "value": "application/json" },
 							{ "key": "Authorization", "value": "Bearer {{outsiderToken}}" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/promociones" },
+						"url": "{{baseUrl}}/api/promociones",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"restaurantId\": {{restaurantAId}},\n  \"name\": \"Promo Outsider\",\n  \"applicableProducts\": \"Bebidas\",\n  \"type\": \"PERCENTAGE\",\n  \"amount\": 10.00,\n  \"maxUses\": 10\n}"
@@ -1155,7 +1155,7 @@
 							{ "key": "Content-Type", "value": "application/json" },
 							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/promociones" },
+						"url": "{{baseUrl}}/api/promociones",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"restaurantId\": 999999,\n  \"name\": \"Promo Inexistente\",\n  \"applicableProducts\": \"Todo\",\n  \"type\": \"PERCENTAGE\",\n  \"amount\": 10.00,\n  \"maxUses\": 10\n}"
@@ -1177,7 +1177,7 @@
 					"request": {
 						"method": "DELETE",
 						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff/{{staffAId}}" }
+						"url": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff/{{staffAId}}"
 					}
 				},
 				{
@@ -1196,7 +1196,7 @@
 					"request": {
 						"method": "DELETE",
 						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
-						"url": { "raw": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff/{{staffAId}}" }
+						"url": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff/{{staffAId}}"
 					}
 				},
 				{
@@ -1218,7 +1218,7 @@
 							{ "key": "Content-Type", "value": "application/json" },
 							{ "key": "Authorization", "value": "Bearer {{staffAToken}}" }
 						],
-						"url": { "raw": "{{baseUrl}}/api/promociones" },
+						"url": "{{baseUrl}}/api/promociones",
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"restaurantId\": {{restaurantAId}},\n  \"name\": \"Promo Staff Desvinculado\",\n  \"applicableProducts\": \"Postres\",\n  \"type\": \"PERCENTAGE\",\n  \"amount\": 15.00,\n  \"maxUses\": 15\n}"

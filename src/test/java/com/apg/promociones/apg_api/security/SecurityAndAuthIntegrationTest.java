@@ -456,8 +456,8 @@ class SecurityAndAuthIntegrationTest {
         }
 
         @Test
-        @DisplayName("User associating promotion with another user's ID returns 403 Forbidden")
-        void associateForOtherUser_Returns403() throws Exception {
+        @DisplayName("Claim with another user's ID in the body returns 400 Bad Request")
+        void associateWithOtherUserIdInBody_Returns400() throws Exception {
             String jwtUser10 = jwtService.generateToken(testUser10); // User 10
 
             // Request body asks to associate promotion for User 99
@@ -472,28 +472,15 @@ class SecurityAndAuthIntegrationTest {
                             .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtUser10)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(body))
-                    .andExpect(status().isForbidden())
-                    .andExpect(jsonPath("$.status").value(403))
-                    .andExpect(jsonPath("$.message").value(containsString("no puede asociar promociones a otro usuario")));
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value(400))
+                    .andExpect(jsonPath("$.message").value(containsString("El campo userId no debe enviarse")));
         }
 
         @Test
-        @DisplayName("User associating promotion for themselves returns 201 Created")
-        void associateForSelf_Returns201() throws Exception {
+        @DisplayName("Claim with the authenticated user's ID in the body returns 400 Bad Request")
+        void associateWithOwnUserIdInBody_Returns400() throws Exception {
             String jwtUser10 = jwtService.generateToken(testUser10);
-
-            AssociatePromotionRequest request = new AssociatePromotionRequest(10, 5);
-            AssociatePromotionResponse response = AssociatePromotionResponse.builder()
-                    .couponId(501)
-                    .userId(10)
-                    .promotionId(5)
-                    .couponHash("test-hash-uuid")
-                    .status("UNUSED")
-                    .claimTimestamp(LocalDateTime.now())
-                    .message("Promoción guardada en el perfil del cliente.")
-                    .build();
-
-            when(associatePromotionService.associate(10, request)).thenReturn(response);
 
             mockMvc.perform(post("/api/coupons")
                             .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtUser10)
@@ -501,9 +488,9 @@ class SecurityAndAuthIntegrationTest {
                             .content("""
                                     {"userId":10,"promotionId":5}
                                     """))
-                    .andExpect(status().isCreated())
-                    .andExpect(jsonPath("$.couponId").value(501))
-                    .andExpect(jsonPath("$.userId").value(10));
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value(400))
+                    .andExpect(jsonPath("$.message").value(containsString("El campo userId no debe enviarse")));
         }
 
         @Test
