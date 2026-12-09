@@ -1,0 +1,1106 @@
+{
+	"info": {
+		"name": "Savory Studio – APG-70 Promotion Metrics Accuracy, Auth & Anonymization QA",
+		"description": "Colección QA automatizada para APG-70 (APG-10 · RF-05 · RNF-02 · MET-01 a MET-03).\n\nCubre:\n- Setup completo de ecosistema (OwnerA, OwnerB, StaffA, Customer1, Customer2, restaurantes y promociones)\n- Exactitud de contadores (viewCount, totalClaimed, totalRedeemed) y retención histórica de cupones USED en totalClaimed\n- Invarianza de métricas tras lecturas repetidas y operaciones rechazadas (reclamos y canjes 400/401/403/404/409)\n- Autorización estricta por propietario: 200, 400, 401, 403 (incluyendo StaffA vinculado y anti-spoofing), 404\n- Anonimización RNF-02: whitelist exacta de 6 campos agregados y ausencia total de PII",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{ "key": "baseUrl", "value": "http://localhost:8080" },
+		{ "key": "runTag", "value": "" },
+		{ "key": "ownerAEmail", "value": "" },
+		{ "key": "ownerAToken", "value": "" },
+		{ "key": "ownerAId", "value": "" },
+		{ "key": "ownerBEmail", "value": "" },
+		{ "key": "ownerBToken", "value": "" },
+		{ "key": "ownerBId", "value": "" },
+		{ "key": "staffAEmail", "value": "" },
+		{ "key": "staffAToken", "value": "" },
+		{ "key": "staffAId", "value": "" },
+		{ "key": "customer1Email", "value": "" },
+		{ "key": "customer1Token", "value": "" },
+		{ "key": "customer1Id", "value": "" },
+		{ "key": "customer2Email", "value": "" },
+		{ "key": "customer2Token", "value": "" },
+		{ "key": "customer2Id", "value": "" },
+		{ "key": "restaurantAId", "value": "" },
+		{ "key": "restaurantBId", "value": "" },
+		{ "key": "promoAId", "value": "" },
+		{ "key": "promoBId", "value": "" },
+		{ "key": "coupon1Hash", "value": "" },
+		{ "key": "coupon2Hash", "value": "" },
+		{ "key": "coupon3Hash", "value": "" },
+		{ "key": "baselineViews", "value": "0" }
+	],
+	"item": [
+		{
+			"name": "0 – Setup Ecosistema (Actores, Restaurantes, Staff y Promociones)",
+			"item": [
+				{
+					"name": "0.1  Registrar OwnerA → 201",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const tag = `${Date.now()}-${Math.floor(Math.random() * 10000)}`;",
+									"pm.collectionVariables.set('runTag', tag);",
+									"pm.collectionVariables.set('ownerAEmail', `qa70.ownera.${tag}@example.com`);"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('ownerAId', pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{baseUrl}}/api/auth/register",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"firstName\": \"Laura\",\n  \"lastName\": \"Restrepo\",\n  \"birthday\": \"1990-03-14\",\n  \"email\": \"{{ownerAEmail}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
+						}
+					}
+				},
+				{
+					"name": "0.2  Login OwnerA → 200",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+									"pm.collectionVariables.set('ownerAToken', pm.response.json().token);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{baseUrl}}/api/auth/login",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{ownerAEmail}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
+						}
+					}
+				},
+				{
+					"name": "0.3  Registrar OwnerB → 201",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const tag = pm.collectionVariables.get('runTag') || `${Date.now()}`;",
+									"pm.collectionVariables.set('ownerBEmail', `qa70.ownerb.${tag}@example.com`);"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('ownerBId', pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{baseUrl}}/api/auth/register",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"firstName\": \"Esteban\",\n  \"lastName\": \"Quintero\",\n  \"birthday\": \"1989-11-08\",\n  \"email\": \"{{ownerBEmail}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
+						}
+					}
+				},
+				{
+					"name": "0.4  Login OwnerB → 200",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+									"pm.collectionVariables.set('ownerBToken', pm.response.json().token);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{baseUrl}}/api/auth/login",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{ownerBEmail}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
+						}
+					}
+				},
+				{
+					"name": "0.5  Registrar StaffA → 201",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const tag = pm.collectionVariables.get('runTag') || `${Date.now()}`;",
+									"pm.collectionVariables.set('staffAEmail', `qa70.staffa.${tag}@example.com`);"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('staffAId', pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{baseUrl}}/api/auth/register",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"firstName\": \"Camila\",\n  \"lastName\": \"Osorio\",\n  \"birthday\": \"1994-06-21\",\n  \"email\": \"{{staffAEmail}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
+						}
+					}
+				},
+				{
+					"name": "0.6  Login StaffA → 200",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+									"pm.collectionVariables.set('staffAToken', pm.response.json().token);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{baseUrl}}/api/auth/login",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{staffAEmail}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
+						}
+					}
+				},
+				{
+					"name": "0.7  Registrar Customer1 → 201",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const tag = pm.collectionVariables.get('runTag') || `${Date.now()}`;",
+									"pm.collectionVariables.set('customer1Email', `qa70.cust1.${tag}@example.com`);"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('customer1Id', pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{baseUrl}}/api/auth/register",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"firstName\": \"PiiAlphaCliente\",\n  \"lastName\": \"CardenasSecret\",\n  \"birthday\": \"1998-01-25\",\n  \"email\": \"{{customer1Email}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
+						}
+					}
+				},
+				{
+					"name": "0.8  Login Customer1 → 200",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+									"pm.collectionVariables.set('customer1Token', pm.response.json().token);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{baseUrl}}/api/auth/login",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{customer1Email}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
+						}
+					}
+				},
+				{
+					"name": "0.9  Registrar Customer2 → 201",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"const tag = pm.collectionVariables.get('runTag') || `${Date.now()}`;",
+									"pm.collectionVariables.set('customer2Email', `qa70.cust2.${tag}@example.com`);"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('customer2Id', pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{baseUrl}}/api/auth/register",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"firstName\": \"PiiBetaCliente\",\n  \"lastName\": \"GiraldoSecret\",\n  \"birthday\": \"1999-08-19\",\n  \"email\": \"{{customer2Email}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
+						}
+					}
+				},
+				{
+					"name": "0.10 Login Customer2 → 200",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+									"pm.collectionVariables.set('customer2Token', pm.response.json().token);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"url": "{{baseUrl}}/api/auth/login",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{customer2Email}}\",\n  \"password\": \"SecureP@ss123!\"\n}"
+						}
+					}
+				},
+				{
+					"name": "0.11 Crear Restaurante A (OwnerA) → 201",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('restaurantAId', pm.response.json().restaurantId);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"url": "{{baseUrl}}/api/restaurantes",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Bistro Metricas A {{runTag}}\",\n  \"fullAddress\": \"Calle 70 #10-20\"\n}"
+						}
+					}
+				},
+				{
+					"name": "0.12 Crear Restaurante B (OwnerB) → 201",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('restaurantBId', pm.response.json().restaurantId);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{ownerBToken}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"url": "{{baseUrl}}/api/restaurantes",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Restaurante Metricas B {{runTag}}\",\n  \"fullAddress\": \"Carrera 23 #45-12\"\n}"
+						}
+					}
+				},
+				{
+					"name": "0.13 Vincular StaffA al Restaurante A → 201",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 201 Created', () => pm.response.to.have.status(201));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"url": "{{baseUrl}}/api/restaurants/{{restaurantAId}}/staff",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"{{staffAEmail}}\"\n}"
+						}
+					}
+				},
+				{
+					"name": "0.14 Publicar Promoción A (OwnerA) → 201",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('promoAId', pm.response.json().discountId);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"url": "{{baseUrl}}/api/promociones",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"restaurantId\": {{restaurantAId}},\n  \"name\": \"Combo QA Metricas {{runTag}}\",\n  \"applicableProducts\": \"Almuerzo ejecutivo\",\n  \"type\": \"PERCENTAGE\",\n  \"amount\": 25,\n  \"maxUses\": 5,\n  \"maxUseAmountPerUser\": 2\n}"
+						}
+					}
+				},
+				{
+					"name": "0.15 Publicar Promoción B (OwnerB) → 201",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('promoBId', pm.response.json().discountId);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{ownerBToken}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"url": "{{baseUrl}}/api/promociones",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"restaurantId\": {{restaurantBId}},\n  \"name\": \"Promo Privada B {{runTag}}\",\n  \"applicableProducts\": \"Entradas\",\n  \"type\": \"PERCENTAGE\",\n  \"amount\": 15,\n  \"maxUses\": 5,\n  \"maxUseAmountPerUser\": 2\n}"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "1 – Exactitud de Métricas: Baseline, Guardados, Canjes e Historial USED (MET-01..03)",
+			"item": [
+				{
+					"name": "1.1  Baseline métricas Promo A (OwnerA) → 200 (0 guardados, 0 canjes)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+									"const body = pm.response.json();",
+									"pm.test('IDs y contadores iniciales exactos', () => {",
+									"  pm.expect(body.promotionId).to.eql(Number(pm.collectionVariables.get('promoAId')));",
+									"  pm.expect(body.restaurantId).to.eql(Number(pm.collectionVariables.get('restaurantAId')));",
+									"  pm.expect(body.viewCount).to.eql(0);",
+									"  pm.expect(body.totalClaimed).to.eql(0);",
+									"  pm.expect(body.totalRedeemed).to.eql(0);",
+									"});",
+									"pm.collectionVariables.set('baselineViews', String(body.viewCount));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
+					}
+				},
+				{
+					"name": "1.2  Consultar métricas repetidamente NO incrementa viewCount → 200",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+									"const body = pm.response.json();",
+									"pm.test('viewCount no se altera al consultar métricas', () => {",
+									"  pm.expect(body.viewCount).to.eql(Number(pm.collectionVariables.get('baselineViews')));",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
+					}
+				},
+				{
+					"name": "1.3  Customer1 reclama cupón 1 (UNUSED) → 201",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('coupon1Hash', pm.response.json().couponHash);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{customer1Token}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"url": "{{baseUrl}}/api/coupons",
+						"body": { "mode": "raw", "raw": "{\"promotionId\": {{promoAId}}}" }
+					}
+				},
+				{
+					"name": "1.4  Métricas tras 1er reclamo → totalClaimed = 1, totalRedeemed = 0",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+									"const body = pm.response.json();",
+									"pm.expect(body.totalClaimed).to.eql(1);",
+									"pm.expect(body.totalRedeemed).to.eql(0);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
+					}
+				},
+				{
+					"name": "1.5  Customer2 reclama cupón 2 (UNUSED) → 201",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('coupon2Hash', pm.response.json().couponHash);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{customer2Token}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"url": "{{baseUrl}}/api/coupons",
+						"body": { "mode": "raw", "raw": "{\"promotionId\": {{promoAId}}}" }
+					}
+				},
+				{
+					"name": "1.6  Métricas tras 2do reclamo → totalClaimed = 2, totalRedeemed = 0",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+									"const body = pm.response.json();",
+									"pm.expect(body.totalClaimed).to.eql(2);",
+									"pm.expect(body.totalRedeemed).to.eql(0);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
+					}
+				},
+				{
+					"name": "1.7  OwnerA canjea cupón 1 (USED) → 201",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+									"pm.expect(pm.response.json().status).to.eql('USED');"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"url": "{{baseUrl}}/api/canjes",
+						"body": { "mode": "raw", "raw": "{\"couponHash\": \"{{coupon1Hash}}\"}" }
+					}
+				},
+				{
+					"name": "1.8  Métricas tras 1er canje → USED sigue en totalClaimed = 2, totalRedeemed = 1",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+									"const body = pm.response.json();",
+									"pm.test('Cupón USED sigue contando como guardado histórico', () => {",
+									"  pm.expect(body.totalClaimed).to.eql(2);",
+									"  pm.expect(body.totalRedeemed).to.eql(1);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
+					}
+				},
+				{
+					"name": "1.9  Customer1 re-reclama cupón 3 tras canje previo → 201",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('coupon3Hash', pm.response.json().couponHash);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{customer1Token}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"url": "{{baseUrl}}/api/coupons",
+						"body": { "mode": "raw", "raw": "{\"promotionId\": {{promoAId}}}" }
+					}
+				},
+				{
+					"name": "1.10 OwnerA canjea cupón 3 (USED) → 201",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+									"pm.expect(pm.response.json().status).to.eql('USED');"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"url": "{{baseUrl}}/api/canjes",
+						"body": { "mode": "raw", "raw": "{\"couponHash\": \"{{coupon3Hash}}\"}" }
+					}
+				},
+				{
+					"name": "1.11 Métricas tras 2do canje → totalClaimed = 3, totalRedeemed = 2",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+									"const body = pm.response.json();",
+									"pm.expect(body.totalClaimed).to.eql(3);",
+									"pm.expect(body.totalRedeemed).to.eql(2);",
+									"pm.expect(body.viewCount).to.eql(Number(pm.collectionVariables.get('baselineViews')));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
+					}
+				}
+			]
+		},
+		{
+			"name": "2 – Invarianza ante Operaciones Rechazadas (Vistas / Guardados / Canjes)",
+			"item": [
+				{
+					"name": "2.1  Rechazo reclamo duplicado UNUSED (Customer2) → 409",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 409 Conflict', () => pm.response.to.have.status(409));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{customer2Token}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"url": "{{baseUrl}}/api/coupons",
+						"body": { "mode": "raw", "raw": "{\"promotionId\": {{promoAId}}}" }
+					}
+				},
+				{
+					"name": "2.2  Rechazo de reclamo con userId en el cuerpo → 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{customer2Token}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"url": "{{baseUrl}}/api/coupons",
+						"body": { "mode": "raw", "raw": "{\"userId\": {{customer1Id}}, \"promotionId\": {{promoAId}}}" }
+					}
+				},
+				{
+					"name": "2.3  Rechazo auto-canje por Customer2 sobre coupon2Hash → 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 403 Forbidden', () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{customer2Token}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"url": "{{baseUrl}}/api/canjes",
+						"body": { "mode": "raw", "raw": "{\"couponHash\": \"{{coupon2Hash}}\"}" }
+					}
+				},
+				{
+					"name": "2.4  Rechazo canje por OwnerB (restaurante ajeno) → 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 403 Forbidden', () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{ownerBToken}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"url": "{{baseUrl}}/api/canjes",
+						"body": { "mode": "raw", "raw": "{\"couponHash\": \"{{coupon2Hash}}\"}" }
+					}
+				},
+				{
+					"name": "2.5  Rechazo canje hash inexistente → 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"url": "{{baseUrl}}/api/canjes",
+						"body": { "mode": "raw", "raw": "{\"couponHash\": \"00000000-0000-4000-8000-000000000000\"}" }
+					}
+				},
+				{
+					"name": "2.6  Rechazo re-canje cupón USED (RN-01) → 409",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 409 Conflict', () => pm.response.to.have.status(409));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"url": "{{baseUrl}}/api/canjes",
+						"body": { "mode": "raw", "raw": "{\"couponHash\": \"{{coupon1Hash}}\"}" }
+					}
+				},
+				{
+					"name": "2.7  Verificar invarianza exacta tras rechazos → totalClaimed = 3, totalRedeemed = 2",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+									"const body = pm.response.json();",
+									"pm.test('Ninguna operación rechazada alteró métricas', () => {",
+									"  pm.expect(body.viewCount).to.eql(Number(pm.collectionVariables.get('baselineViews')));",
+									"  pm.expect(body.totalClaimed).to.eql(3);",
+									"  pm.expect(body.totalRedeemed).to.eql(2);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
+					}
+				}
+			]
+		},
+		{
+			"name": "3 – Permisos de Propietario y Códigos 200 / 400 / 401 / 403 / 404",
+			"item": [
+				{
+					"name": "3.1  OwnerB consulta métricas de su propia Promo B → 200",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+									"const body = pm.response.json();",
+									"pm.expect(body.promotionId).to.eql(Number(pm.collectionVariables.get('promoBId')));",
+									"pm.expect(body.restaurantId).to.eql(Number(pm.collectionVariables.get('restaurantBId')));",
+									"pm.expect(body.totalClaimed).to.eql(0);",
+									"pm.expect(body.totalRedeemed).to.eql(0);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Authorization", "value": "Bearer {{ownerBToken}}" }],
+						"url": "{{baseUrl}}/api/promociones/{{promoBId}}/metrics"
+					}
+				},
+				{
+					"name": "3.2  Sin token Authorization → 401",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 401 Unauthorized', () => pm.response.to.have.status(401));",
+									"pm.expect(pm.response.json().status).to.eql(401);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
+					}
+				},
+				{
+					"name": "3.3  Token Bearer inválido → 401",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 401 Unauthorized', () => pm.response.to.have.status(401));",
+									"pm.expect(pm.response.json().status).to.eql(401);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Authorization", "value": "Bearer invalid.jwt.token" }],
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
+					}
+				},
+				{
+					"name": "3.4  Customer1 consulta métricas de Promo A → 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 403 Forbidden', () => pm.response.to.have.status(403));",
+									"pm.expect(pm.response.json().status).to.eql(403);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Authorization", "value": "Bearer {{customer1Token}}" }],
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
+					}
+				},
+				{
+					"name": "3.5  OwnerB consulta métricas de Promo A (otro restaurante) → 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 403 Forbidden', () => pm.response.to.have.status(403));",
+									"pm.expect(pm.response.json().status).to.eql(403);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Authorization", "value": "Bearer {{ownerBToken}}" }],
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
+					}
+				},
+				{
+					"name": "3.6  StaffA vinculado consulta métricas de Promo A (exclusivo propietario RF-05) → 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 403 Forbidden', () => pm.response.to.have.status(403));",
+									"pm.expect(pm.response.json().status).to.eql(403);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Authorization", "value": "Bearer {{staffAToken}}" }],
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
+					}
+				},
+				{
+					"name": "3.7  Anti-spoofing: JWT OwnerB + X-User-Id de OwnerA → 403",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 403 Forbidden', () => pm.response.to.have.status(403));",
+									"pm.expect(pm.response.json().status).to.eql(403);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Authorization", "value": "Bearer {{ownerBToken}}" },
+							{ "key": "X-User-Id", "value": "{{ownerAId}}" }
+						],
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
+					}
+				},
+				{
+					"name": "3.8  Promoción inexistente (999999) → 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));",
+									"pm.expect(pm.response.json().status).to.eql(404);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
+						"url": "{{baseUrl}}/api/promociones/999999/metrics"
+					}
+				},
+				{
+					"name": "3.9  ID no positivo (0) → 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+									"pm.expect(pm.response.json().status).to.eql(400);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
+						"url": "{{baseUrl}}/api/promociones/0/metrics"
+					}
+				},
+				{
+					"name": "3.10 ID no numérico (abc) → 400",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+									"pm.expect(pm.response.json().status).to.eql(400);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
+						"url": "{{baseUrl}}/api/promociones/abc/metrics"
+					}
+				}
+			]
+		},
+		{
+			"name": "4 – Anonimización y Cero PII (RNF-02)",
+			"item": [
+				{
+					"name": "4.1  Whitelist exacta de 6 campos y ausencia total de PII → 200",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+									"const body = pm.response.json();",
+									"const keys = Object.keys(body).sort();",
+									"pm.test('Whitelist exacta de 6 campos agregados', () => {",
+									"  pm.expect(keys).to.eql(['promotionId', 'promotionName', 'restaurantId', 'totalClaimed', 'totalRedeemed', 'viewCount']);",
+									"});",
+									"const raw = pm.response.text().toLowerCase();",
+									"const forbidden = [",
+									"  pm.collectionVariables.get('customer1Email').toLowerCase(),",
+									"  pm.collectionVariables.get('customer2Email').toLowerCase(),",
+									"  pm.collectionVariables.get('ownerAEmail').toLowerCase(),",
+									"  pm.collectionVariables.get('coupon1Hash').toLowerCase(),",
+									"  pm.collectionVariables.get('coupon2Hash').toLowerCase(),",
+									"  'piialphacliente', 'piibetacliente', 'cardenassecret', 'giraldosecret',",
+									"  '\"email\"', '\"firstname\"', '\"lastname\"', '\"birthday\"', '\"userid\"', '\"couponid\"', '\"couponhash\"', '\"users\"', '\"coupons\"'",
+									"];",
+									"pm.test('Ningún dato personal ni identificador de cliente en la respuesta', () => {",
+									"  forbidden.forEach(token => pm.expect(raw).to.not.include(token));",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Authorization", "value": "Bearer {{ownerAToken}}" }],
+						"url": "{{baseUrl}}/api/promociones/{{promoAId}}/metrics"
+					}
+				}
+			]
+		}
+	]
+}

@@ -1,7 +1,42 @@
-# REST Contract — Promotion Publishing
+# REST Contract — Promotion Publishing & Active Catalog
 
-**Jira Subtask:** [BE] APG-XX
-**Traceability:** RF-01 · RN-06 · RN-07 · RN-08 · RN-09
+**Jira Subtask:** [BE] APG-22 · APG-41 · APG-43 · APG-66 · [INT] APG-71
+**Traceability:** APG-9 · RF-01 · RF-04 · RN-02 · RN-03 · RN-05 · RN-06 · RN-07 · RN-08 · RN-09 · PO-01
+
+---
+
+## GET /api/promociones/activas
+
+### Description
+
+Public read-only endpoint (no JWT required, per APG-46) that retrieves the catalog of currently active promotions (`discount_status = 'Active'`) that are within their validity dates (`start_timestamp <= NOW() < end_timestamp`) and have remaining usage capacity (`USED count < max_uses`).
+
+### Success Response
+
+**HTTP 200 OK**
+
+```json
+[
+  {
+    "discountId": 5,
+    "restaurantId": 1,
+    "restaurantName": "Savory Grill",
+    "name": "Lunch 20% off",
+    "applicableProducts": "Executive menu",
+    "type": "PERCENTAGE",
+    "amount": 20.00,
+    "customerTakesAmount": null,
+    "customerPaysAmount": null,
+    "status": "Active",
+    "startTimestamp": "2026-10-26T08:00:00",
+    "endTimestamp": "2026-11-26T23:59:00",
+    "maxUses": 100,
+    "maxUseAmountPerUser": 2,
+    "imageUrl": "https://example.com/promo.jpg",
+    "additionalUseConditions": "Valid Monday through Friday"
+  }
+]
+```
 
 ---
 
@@ -94,13 +129,16 @@ Side effects on success:
 | 400  | Both `endTimestamp` and `maxUses` are null | "Debe especificar fecha de vencimiento o límite de usos (o ambos)." | RN-09 |
 | 400  | `startTimestamp` ≥ `endTimestamp` | "La fecha de inicio debe ser anterior a la fecha de vencimiento." | — |
 | 400  | Malformed JSON or unreadable body | "El cuerpo de la petición es inválido o está vacío." | — |
+| 401  | Missing, invalid, or expired Bearer token | "The Bearer token is missing. Send Authorization: Bearer <token>." / "The Bearer token is invalid or expired." | RN-18 |
+| 403  | Authenticated user is neither the restaurant owner nor linked staff (`restaurant_staff`) | "Usuario no tiene permiso para crear promociones en este restaurante." | REST-05 |
 | 404  | `restaurantId` does not exist | "Restaurante no encontrado." | — |
 
 ### Authorization
 
-Restaurant owner only — validated via JWT bearer token (implementation
-deferred to the security sprint). During Sprint 1, the endpoint is open
-for functional testing.
+Protected — requires `Authorization: Bearer <token>` header containing a valid signed HS256 JWT token issued by `POST /api/auth/login` (or `TEST_AUTH_TOKEN` with `X-User-Id` in local test environments).
+
+- **Allowed callers (`REST-05`):** The restaurant owner (`restaurants.restaurant_owner_id`) OR an employee currently linked to that restaurant in `restaurant_staff`.
+- **Cross-restaurant isolation:** Owners and staff of other restaurants receive `403 Forbidden`. Unlinking an employee via `DELETE /api/restaurants/{restaurantId}/staff/{userId}` revokes promotion publishing permission immediately.
 
 ### Business Rules
 
@@ -115,19 +153,80 @@ for functional testing.
 
 | Test Case | Scenario | Expected | Status |
 |-----------|----------|----------|--------|
-| PP-01 | Valid promotion with type PERCENTAGE, all fields | 201 Created | Pending |
-| PP-02 | Valid promotion with type IXJ, correct takes > pays | 201 Created | Pending |
-| PP-03 | Valid promotion with type FIXED_VALUE | 201 Created | Pending |
-| PP-04 | Missing required field (name, applicableProducts, type) | 400 Bad Request | Pending |
-| PP-05 | PERCENTAGE with amount = 0 or amount > 100 | 400 Bad Request | Pending |
-| PP-06 | IXJ with customerTakesAmount ≤ customerPaysAmount | 400 Bad Request | Pending |
-| PP-07 | Both endTimestamp and maxUses are null | 400 Bad Request | Pending |
-| PP-08 | startTimestamp ≥ endTimestamp | 400 Bad Request | Pending |
-| PP-09 | Non-existent restaurantId | 404 Not Found | Pending |
-| PP-10 | Malformed or empty JSON body | 400 Bad Request | Pending |
+| PP-01 | Valid promotion with type PERCENTAGE, all fields | 201 Created | Automated |
+| PP-02 | Valid promotion with type IXJ, correct takes > pays | 201 Created | Automated |
+| PP-03 | Valid promotion with type FIXED_VALUE | 201 Created | Automated |
+| PP-04 | Missing required field (name, applicableProducts, type) | 400 Bad Request | Automated |
+| PP-05 | PERCENTAGE with amount = 0 or amount > 100 | 400 Bad Request | Automated |
+| PP-06 | IXJ with customerTakesAmount ≤ customerPaysAmount | 400 Bad Request | Automated |
+| PP-07 | Both endTimestamp and maxUses are null | 400 Bad Request | Automated |
+| PP-08 | startTimestamp ≥ endTimestamp | 400 Bad Request | Automated |
+| PP-09 | Non-existent restaurantId | 404 Not Found | Automated |
+| PP-10 | Malformed or empty JSON body | 400 Bad Request | Automated |
 
 ### Data Model Dependencies
 
 This contract operates on:
-- `discounts` (all columns — this is the target table for insertion)
+- `discounts` (all columns — this is the target table for insertion, active catalog queries, and automatic `Finished` lifecycle closure)
 - `restaurants` (restaurant_id — validated via `restaurantId` in request)
+- `coupon` (`coupon_id`, `discount_id`, `coupon_status` — counted as `USED` for exhaustion checks; never mutated during promotion closure)
+
+---
+
+## Automatic Promotion Closure (`APG-66` — `RF-04`)
+
+### PO-01 Functional Equivalence & Enum Policy
+
+- Functional references to `"Inactiva"` in business documentation map directly to the existing PostgreSQL `discount_status_enum` value **`Finished`** (`DiscountStatus.Finished`).
+- No additional enum value is created in `discount_status_enum`; the existing database constraint (`Active`, `Suspended`, `Finished`) is preserved.
+- **`Suspended` preservation rule:** Only promotions currently in **`Active`** transition automatically to **`Finished`**. Promotions in `Suspended` (manually paused by the restaurant) keep their `Suspended` status.
+
+### Closure Triggers
+
+| Trigger | Component | Condition | Behavior |
+|---------|-----------|-----------|----------|
+| **Periodic background sweep** | `PromotionLifecycleScheduler` → `PromotionLifecycleService` (interval `app.promotion-lifecycle.close-interval-ms`, default `60000` ms) | `discount_status = 'Active'` and (`discount_end_timestamp < CURRENT_TIMESTAMP` or `USED` count ≥ `discount_max_uses`) | Runs without requiring HTTP traffic; updates qualifying rows from `Active` to `Finished`. |
+| **Immediate closure on last redemption** | `CanjeService.redeem` (`POST /api/canjes`) | `discount_status = 'Active'`, `discount_max_uses IS NOT NULL`, and new `USED` count equals `discount_max_uses` | Inside the same `@Transactional` `PESSIMISTIC_WRITE`-locked transaction after saving the coupon as `USED`, transitions the promotion to `Finished`. |
+
+### Guarantees & Non-Destructive History
+
+- **Coupon history preserved:** Closing a promotion updates only `discounts.discount_status` (`Active` → `Finished`). Existing `coupon` rows (`UNUSED` and `USED`), timestamps, and `coupon_hash` values are untouched so customer history (`GET /api/cupones/usuario/{userId}`) remains complete.
+- **`UNUSED` claims do not exhaust `max_uses`:** Only redeemed (`USED`) coupons count toward capacity.
+- **No subsequent redemptions accepted:** Any redemption attempt after automatic closure is rejected with `409 Conflict` (`RN-02` / `RN-05`) and leaves the database unmodified.
+
+### SQL Evidence (`DiscountRepository`)
+
+1. **Expired `Active` promotions closure (`finishExpiredPromotions`):**
+   ```sql
+   UPDATE discounts
+   SET discount_status = CAST('Finished' AS discount_status_enum)
+   WHERE discount_status = CAST('Active' AS discount_status_enum)
+     AND discount_end_timestamp IS NOT NULL
+     AND discount_end_timestamp < CURRENT_TIMESTAMP;
+   ```
+
+2. **Quota-exhausted `Active` promotions closure (`finishExhaustedPromotions`):**
+   ```sql
+   UPDATE discounts d
+   SET discount_status = CAST('Finished' AS discount_status_enum)
+   WHERE d.discount_status = CAST('Active' AS discount_status_enum)
+     AND d.discount_max_uses IS NOT NULL
+     AND (
+         SELECT COUNT(*)
+         FROM coupon c
+         WHERE c.discount_id = d.discount_id
+           AND c.coupon_status = CAST('USED' AS coupon_status_enum)
+     ) >= d.discount_max_uses;
+   ```
+
+### QA Cross-Reference (`APG-66`)
+
+| Test Case | Scenario | Expected | Status |
+|-----------|----------|----------|--------|
+| CL-01 | Expired `Active` promotion with zero HTTP requests | Background scheduler updates `discount_status` to `Finished` | Automated (`PromotionLifecycleIntegrationTest`) |
+| CL-02 | Valid future `Active` promotion | Remains `Active` after scheduler sweep | Automated (`PromotionLifecycleIntegrationTest`) |
+| CL-03 | Expired or exhausted `Suspended` promotion | Preserves `Suspended` status | Automated (`PromotionLifecycleIntegrationTest`, `PromotionLifecycleServiceTest`) |
+| CL-04 | Promotion with `UNUSED` claims >= `max_uses` (0 `USED`) | Remains `Active`; `UNUSED` coupons do not trigger closure | Automated (`PromotionLifecycleIntegrationTest`) |
+| CL-05 | Redemption of final `max_uses` slot via `POST /api/canjes` | `201 Created`; `discount_status` immediately persisted as `Finished` | Automated (`CanjeServiceTest`, `CanjeConcurrencyIntegrationTest`, `PromotionLifecycleIntegrationTest`) |
+| CL-06 | Redemption attempt after auto-closure | `409 Conflict`; `coupon` stays `UNUSED` and prior `USED` history unchanged | Automated (`PromotionLifecycleIntegrationTest`) |
+| CL-07 | Re-running closure over already `Finished` promotion | Idempotent (`0` rows modified) | Automated (`PromotionLifecycleIntegrationTest`) |
